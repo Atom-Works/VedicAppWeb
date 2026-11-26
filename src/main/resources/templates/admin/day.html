@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{admin/fragments/shell :: page(title=~{::title}, content=~{::section})}">
+<head><title th:text="${hero.weekday} + ', ' + ${hero.date}">Today</title></head>
+<body>
+<section>
+    <div class="day-nav" th:if="${!isToday}">
+        <a th:if="${prevIso}" th:href="@{'/admin/day/' + ${prevIso}}">&larr; Previous day</a>
+        <a th:href="@{/admin/today}">Today</a>
+        <a th:if="${nextIso}" th:href="@{'/admin/day/' + ${nextIso}}">Next day &rarr;</a>
+    </div>
+    <div class="day-nav" th:if="${isToday}">
+        <a th:if="${prevIso}" th:href="@{'/admin/day/' + ${prevIso}}">&larr; Previous day</a>
+        <span></span>
+        <a th:if="${nextIso}" th:href="@{'/admin/day/' + ${nextIso}}">Next day &rarr;</a>
+    </div>
+
+    <section class="hero">
+        <div class="hero-top">
+            <div>
+                <p class="hero-weekday" th:text="${hero.weekday}"></p>
+                <h1 th:text="${hero.date}"></h1>
+            </div>
+            <span class="hero-festival" th:if="${hero.festival}" th:text="${hero.festival}"></span>
+        </div>
+        <div class="hero-facts">
+            <div class="hero-fact" th:each="f : ${hero.facts}">
+                <p class="fact-label" th:text="${f.label}"></p>
+                <p class="fact-value" th:text="${f.value}"></p>
+                <p class="fact-note" th:text="${f.note}"></p>
+            </div>
+        </div>
+        <div class="hero-chips">
+            <span class="chip" th:each="c : ${hero.chips}" th:text="${c}"></span>
+        </div>
+    </section>
+
+    <div class="panel-row">
+        <section class="panel" th:replace="~{::tableCard(${sky})}"></section>
+        <section class="panel" th:if="${!nextDays.isEmpty()}">
+            <h2>Next special days</h2>
+            <ul class="message-list">
+                <li th:each="n : ${nextDays}">
+                    <a th:href="@{'/admin/day/' + ${n.iso}}" style="display:flex;justify-content:space-between">
+                        <span th:text="${n.name}"></span>
+                        <span class="message-meta" th:text="${n.date} + ' · ' + ${n.daysAway} + ' days'"></span>
+                    </a>
+                </li>
+            </ul>
+        </section>
+    </div>
+    <p class="admin-sub" th:if="${polar}">The Sun does not rise/set here; 06:00–18:00 is used.</p>
+
+    <section class="panel">
+        <h2>Today's special</h2>
+        <p><strong>Deity of the day:</strong> <span th:text="${special.deity}"></span> — <span th:text="${special.deityAdvice}"></span></p>
+        <div th:if="${!special.vratams.isEmpty()}">
+            <p th:each="v : ${special.vratams}"><strong th:text="${v.name}"></strong>: <span th:text="${v.advice}"></span></p>
+        </div>
+        <p th:if="${special.vratams.isEmpty()}">No special vratam today.</p>
+        <p><strong>Avoid starting new work during:</strong> <span th:text="${#strings.listJoin(special.avoid, '; ')}"></span></p>
+        <p><strong>Charity (daan) for today:</strong> <span th:text="${special.daan}"></span></p>
+    </section>
+
+    <section class="panel" th:if="${!festivals.isEmpty()}">
+        <h2>Festivals today</h2>
+        <div th:each="f : ${festivals}">
+            <p class="message-subject" th:text="${f.name}"></p>
+            <p class="message-meta" th:if="${!#strings.isEmpty(f.note)}" th:text="${f.note}"></p>
+        </div>
+    </section>
+
+    <section class="panel" th:replace="~{::tableCard(${details})}"></section>
+    <section class="panel" th:replace="~{::tableCard(${elements})}"></section>
+    <section class="panel" th:replace="~{::tableCard(${timings})}"></section>
+
+    <!-- Reusable table card: a title, a header row and data rows with an optional good/bad colour marker. -->
+    <section class="panel" th:fragment="tableCard(t)">
+        <h2 th:text="${t.title}"></h2>
+        <table class="data-table">
+            <thead><tr><th th:each="h : ${t.headers}" th:text="${h}"></th></tr></thead>
+            <tbody>
+            <tr th:each="r : ${t.rows}" th:class="'row-' + ${r.marker}">
+                <td th:each="c, i : ${r.cells}" th:text="${c}" th:classappend="${r.strong} ? 'cell-strong'"></td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+</section>
+</body>
+</html>

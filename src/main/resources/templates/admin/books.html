@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{admin/fragments/shell :: page(title=~{::title}, content=~{::section})}">
+<head><title>Devotional books</title></head>
+<body>
+<section>
+    <p><a th:href="@{/admin/pooja}">&larr; Pooja guides</a></p>
+    <header class="admin-header"><h1>Devotional books</h1></header>
+    <section class="panel" th:each="g : ${groups}">
+        <h2 th:text="${g.name}"></h2>
+        <ul><li th:each="b : ${g.books}" th:text="${b.en}"></li></ul>
+    </section>
+</section>
+</body>
+</html>

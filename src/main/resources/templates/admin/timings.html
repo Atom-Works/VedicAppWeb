@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{admin/fragments/shell :: page(title=~{::title}, content=~{::section})}">
+<head><title th:text="'Good times · ' + ${title}">Good times</title></head>
+<body>
+<section>
+    <header class="admin-header">
+        <h1 th:text="${title}"></h1>
+        <p class="admin-sub">Traditional calculations; for important ceremonies consult your priest.</p>
+    </header>
+    <section class="panel" th:each="g : ${groups}">
+        <h2 th:text="${g.title}"></h2>
+        <div class="panel-row">
+            <div class="slot-col">
+                <h3>Day (sunrise to sunset)</h3>
+                <table class="data-table">
+                    <tbody>
+                    <tr th:each="row : ${g.day}" th:class="(${row.now} ? 'slot-now ' : '') + 'row-' + ${row.quality}">
+                        <td th:text="${row.name}"></td><td th:text="${row.from}"></td><td th:text="${row.to}"></td>
+                        <td th:text="${row.qualityLabel}"></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="slot-col">
+                <h3>Night (sunset to sunrise)</h3>
+                <table class="data-table">
+                    <tbody>
+                    <tr th:each="row : ${g.night}" th:class="(${row.now} ? 'slot-now ' : '') + 'row-' + ${row.quality}">
+                        <td th:text="${row.name}"></td><td th:text="${row.from}"></td><td th:text="${row.to}"></td>
+                        <td th:text="${row.qualityLabel}"></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+</section>
+</body>
+</html>

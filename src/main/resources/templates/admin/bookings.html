@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{admin/fragments/shell :: page(title=~{::title}, content=~{::section})}">
+<head><title>Bookings</title></head>
+<body>
+<section>
+    <header class="admin-header">
+        <h1>Bookings</h1>
+        <p class="admin-sub">Read-only — the app itself is where a devotee or purohit accepts, declines or cancels a request.</p>
+    </header>
+
+    <p class="banner banner-bad" th:unless="${connected}">
+        Not connected to Firestore. Set <code>FIREBASE_CREDENTIALS_PATH</code> to a Firebase service account
+        JSON key and restart.
+    </p>
+
+    <section class="panel" th:if="${connected}">
+        <table class="admin-table admin-table-wide">
+            <thead><tr><th>Devotee</th><th>Purohit</th><th>Ritual</th><th>Date</th><th>Time</th><th>Status</th></tr></thead>
+            <tbody>
+            <tr th:each="b : ${bookings}">
+                <td th:text="${b.devoteeName}"></td>
+                <td th:text="${b.purohitName}"></td>
+                <td th:text="${b.ritual}"></td>
+                <td th:text="${b.date}"></td>
+                <td th:text="${b.timeSlot}"></td>
+                <td>
+                    <span class="tag" th:classappend="${b.status == 'accepted'} ? 'tag-good' : (${b.status == 'declined' or b.status == 'cancelled'} ? 'tag-bad' : '')"
+                          th:text="${b.status}"></span>
+                </td>
+            </tr>
+            <tr th:if="${bookings.isEmpty()}"><td colspan="6" class="empty">No booking requests yet.</td></tr>
+            </tbody>
+        </table>
+    </section>
+</section>
+</body>
+</html>

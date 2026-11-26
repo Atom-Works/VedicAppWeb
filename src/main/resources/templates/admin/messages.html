@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{admin/fragments/shell :: page(title=~{::title}, content=~{::section})}">
+<head><title>Messages · Vedic Admin</title></head>
+<body>
+<section>
+    <header class="admin-header">
+        <h1>Messages</h1>
+        <p class="admin-sub">Send a reminder or announcement by email — to everyone, just premium or free users, or one person.</p>
+    </header>
+
+    <p class="banner banner-good" th:if="${result != null}" th:text="'Sent to ' + ${result.sentCount} + ' recipient(s)' + (${result.failedCount > 0} ? ', ' + ${result.failedCount} + ' failed' : '') + '.'"></p>
+    <p class="banner banner-bad" th:if="${error != null}" th:text="${error}"></p>
+
+    <div class="panel-row">
+        <section class="panel panel-form">
+            <h2>New message</h2>
+            <form method="post" th:action="@{/admin/messages}" class="message-form">
+                <label>Send to
+                    <select name="target" id="target">
+                        <option value="ALL">Everyone</option>
+                        <option value="PREMIUM">Premium users</option>
+                        <option value="FREE">Free users</option>
+                        <option value="ONE">One user…</option>
+                    </select>
+                </label>
+                <label id="one-user-row" style="display:none">One user
+                    <select name="targetUid">
+                        <option th:each="u : ${users}" th:value="${u.uid}" th:text="${u.email ?: u.uid}"></option>
+                    </select>
+                </label>
+                <label>Subject<input type="text" name="subject" maxlength="200" required="required"/></label>
+                <label>Message<textarea name="body" rows="6" maxlength="10000" required="required"></textarea></label>
+                <button type="submit" class="btn-accent">Send</button>
+            </form>
+            <script>
+                document.getElementById('target').addEventListener('change', function (e) {
+                    document.getElementById('one-user-row').style.display = e.target.value === 'ONE' ? 'block' : 'none';
+                });
+            </script>
+        </section>
+
+        <section class="panel">
+            <h2>Sent before</h2>
+            <ul class="message-list">
+                <li th:each="m : ${history}">
+                    <p class="message-subject" th:text="${m.subject}"></p>
+                    <p class="message-meta" th:text="${m.target} + ' · ' + ${m.sentCount} + ' sent' + (${m.failedCount > 0} ? ', ' + ${m.failedCount} + ' failed' : '') + ' · ' + ${@adminFmt.dateTime(m.sentAt)}"></p>
+                </li>
+                <li th:if="${history.isEmpty()}" class="empty">No messages sent yet.</li>
+            </ul>
+        </section>
+    </div>
+</section>
+</body>
+</html>

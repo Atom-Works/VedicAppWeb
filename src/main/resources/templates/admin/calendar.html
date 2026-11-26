@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{admin/fragments/shell :: page(title=~{::title}, content=~{::section})}">
+<head><title th:text="'Calendar · ' + ${title}">Calendar</title></head>
+<body>
+<section>
+    <header class="admin-header">
+        <h1>Calendar</h1>
+        <p class="admin-sub">Hyderabad, Surya Siddhanta — the panchangam engine's own reference view. Not shown to visitors.</p>
+    </header>
+
+    <div class="month-nav">
+        <a th:if="${prevMonth}" th:href="@{/admin/calendar(month=${prevMonth})}">&larr; Previous</a>
+        <h2 th:text="${title}"></h2>
+        <a th:if="${nextMonth}" th:href="@{/admin/calendar(month=${nextMonth})}">Next &rarr;</a>
+    </div>
+
+    <section class="panel">
+        <div class="cal-grid">
+            <div class="cal-weekday">Sun</div><div class="cal-weekday">Mon</div><div class="cal-weekday">Tue</div>
+            <div class="cal-weekday">Wed</div><div class="cal-weekday">Thu</div><div class="cal-weekday">Fri</div>
+            <div class="cal-weekday">Sat</div>
+            <div class="cal-cell cal-blank" th:each="b : ${blanks}"></div>
+            <a class="cal-cell" th:each="c : ${cells}" th:href="@{'/admin/day/' + ${c.iso}}"
+               th:classappend="(${c.isToday} ? ' cal-today' : '') + (${!c.mark.isEmpty()} ? ' cal-mark-' + ${c.mark} : '')">
+                <span class="cal-day" th:text="${c.day}"></span>
+                <span class="cal-tithi" th:text="${c.tithi}"></span>
+                <span class="cal-fest" th:if="${!c.festivals.isEmpty()}" th:text="${c.festivals[0]}"></span>
+            </a>
+        </div>
+    </section>
+</section>
+</body>
+</html>

@@ -1,0 +1,101 @@
+package com.telugupanchangam.web.admin
+
+import com.telugupanchangam.app.core.ui.Fmt
+import com.telugupanchangam.engine.core.AshtaKuta
+import com.telugupanchangam.engine.core.KundliMatch
+import com.telugupanchangam.engine.core.Language
+import com.telugupanchangam.engine.core.MuhurthamFinder
+import com.telugupanchangam.engine.core.MuhurthamRules
+import com.telugupanchangam.engine.core.Names
+import com.telugupanchangam.engine.core.Numerology
+import com.telugupanchangam.engine.core.NumerologyReport
+import com.telugupanchangam.engine.core.tier
+import com.telugupanchangam.web.panchang.ClockFlags
+import com.telugupanchangam.web.panchang.PanchangService
+import com.telugupanchangam.web.panchang.Place
+import org.springframework.stereotype.Controller
+import org.springframework.ui.Model
+import org.springframework.web.bind.annotation.GetMapping
+import org.springframework.web.bind.annotation.RequestParam
+import java.time.LocalDate
+
+/** The dropdown choices every nakshatra/rashi picker on these pages shares. */
+private val NAKSHATRAS = (0..26).map { it to Names.nakshatra(it, Language.ENGLISH) }
+private val RASHIS = (0..11).map { it to Names.rashi(it, Language.ENGLISH).substringBefore(" (") }
+
+/**
+ * The app's three calculators (Numerology, Kundli matching, Muhurtham finder), ported to the dashboard
+ * from the engine's own logic — the same numbers the app shows. Forms use GET: nothing here is saved,
+ * so a shareable, bookmarkable URL is more useful than CSRF protection a read-only lookup doesn't need.
+ */
+@Controller
+class CalculatorController(private val panchang: PanchangService) {
+    private val muhurthamRules: MuhurthamRules by lazy {
+        val stream = MuhurthamRules::class.java.getResourceAsStream("/muhurtham.json") ?: error("muhurtham.json missing from the engine resources")
+        stream.bufferedReader(Charsets.UTF_8).use { MuhurthamRules.parse(it.readText()) }
+    }
+
+    @GetMapping("/admin/numerology")
+    fun numerology(
+        @RequestParam(required = false) name: String?, @RequestParam(required = false) dob: String?, model: Model
+    ): String {
+        model.addAttribute("tab", "numerology")
+        model.addAttribute("name", name.orEmpty())
+        model.addAttribute("dob", dob.orEmpty())
+        if (!name.isNullOrBlank() && !dob.isNullOrBlank()) {
+            val date = runCatching { LocalDate.parse(dob) }.getOrNull()
+            if (date != null) {
+                val report: NumerologyReport = Numerology.report(name, date.year, date.monthValue, date.dayOfMonth)
+                model.addAttribute("report", report)
+            } else {
+                model.addAttribute("error", "Enter a valid date of birth.")
+            }
+        }
+        return "admin/numerology"
+    }
+
+    @GetMapping("/admin/kundli")
+    fun kundli(
+        @RequestParam(required = false) gn: Int?, @RequestParam(required = false) gr: Int?,
+        @RequestParam(required = false) bn: Int?, @RequestParam(required = false) br: Int?, model: Model
+    ): String {
+        model.addAttribute("tab", "kundli")
+        model.addAttribute("nakshatras", NAKSHATRAS)
+        model.addAttribute("rashis", RASHIS)
+        model.addAttribute("gn", gn); model.addAttribute("gr", gr); model.addAttribute("bn", bn); model.addAttribute("br", br)
+        if (gn != null && gr != null && bn != null && br != null) {
+            val match: KundliMatch = AshtaKuta.match(gn, gr, bn, br)
+            model.addAttribute("match", match)
+            model.addAttribute("tier", match.tier)
+        }
+        return "admin/kundli"
+    }
+
+    @GetMapping("/admin/muhurtham")
+    fun muhurtham(
+        @RequestParam(required = false) purpose: String?, @RequestParam(defaultValue = "30") days: Int, model: Model
+    ): String {
+        val place = Place.Hyderabad
+        val flags = ClockFlags()
+        model.addAttribute("tab", "muhurtham")
+        model.addAttribute("purposes", muhurthamRules.purposes)
+        model.addAttribute("purpose", purpose.orEmpty())
+        model.addAttribute("days", days.coerceIn(1, 90))
+        val chosen = muhurthamRules.purposes.firstOrNull { it.id == purpose }
+        if (chosen != null) {
+            val from = LocalDate.now(place.zone)
+            val to = from.plusDays(days.coerceIn(1, 90).toLong())
+            val finder = MuhurthamFinder(chosen, muhurthamRules.minWindowMinutes) { panchang.day(place, it, flags) }
+            val results = finder.find(from, to).map { day ->
+                mapOf(
+                    "date" to Fmt.dateLong(day.date, Language.ENGLISH),
+                    "windows" to day.windows.map { w ->
+                        Fmt.range(w.range.start, w.range.end, day.date, Language.ENGLISH) + if (w.coversAbhijit) " (includes Abhijit)" else ""
+                    }
+                )
+            }
+            model.addAttribute("results", results)
+        }
+        return "admin/muhurtham"
+    }
+}

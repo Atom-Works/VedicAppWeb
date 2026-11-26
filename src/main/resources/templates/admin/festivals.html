@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{admin/fragments/shell :: page(title=~{::title}, content=~{::section})}">
+<head><title th:text="'Festivals ' + ${year}">Festivals</title></head>
+<body>
+<section>
+    <div class="month-nav">
+        <a th:if="${prevYear}" th:href="@{/admin/festivals(year=${prevYear})}">&larr; Previous year</a>
+        <h1 th:text="'Festivals ' + ${year}"></h1>
+        <a th:if="${nextYear}" th:href="@{/admin/festivals(year=${nextYear})}">Next year &rarr;</a>
+    </div>
+    <section class="panel" th:each="m : ${months}">
+        <h2 th:text="${m.title}"></h2>
+        <table class="data-table">
+            <tbody>
+            <tr th:each="r : ${m.rows}" th:classappend="${r.past} ? 'row-past'">
+                <td class="festival-date">
+                    <a th:href="@{'/admin/day/' + ${r.iso}}" th:text="${r.date}"></a>
+                    <span class="mono-small" th:text="${r.weekday}"></span>
+                </td>
+                <td>
+                    <span th:each="it, i : ${r.items}">
+                        <strong th:text="${it.name}"></strong><span th:if="${!i.last}">, </span>
+                    </span>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+</section>
+</body>
+</html>

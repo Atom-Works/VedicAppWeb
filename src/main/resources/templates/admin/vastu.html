@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{admin/fragments/shell :: page(title=~{::title}, content=~{::section})}">
+<head><title>Vastu reference</title></head>
+<body>
+<section>
+    <header class="admin-header">
+        <h1>Vastu reference</h1>
+        <p class="admin-sub">Common convention, not one shastra text — traditions disagree on some placements; this informs, it does not predict.</p>
+    </header>
+
+    <section class="panel">
+        <h2>The 8 directions</h2>
+        <div class="card-grid">
+            <div class="pooja-card" th:each="z : ${zones}">
+                <p class="message-subject" th:text="${z.title}"></p>
+                <p class="message-meta" th:text="${z.text}"></p>
+            </div>
+        </div>
+    </section>
+
+    <section class="panel">
+        <h2>Where each room/feature belongs</h2>
+        <table class="data-table">
+            <thead><tr><th>Room / feature</th><th>Favorable</th><th>Avoid</th><th>Note</th></tr></thead>
+            <tbody>
+            <tr th:each="r : ${rules}">
+                <td th:text="${r.roomLabel}"></td>
+                <td th:text="${r.favorableLabel}"></td>
+                <td th:text="${r.unfavorableLabel}"></td>
+                <td th:text="${r.recommendation}"></td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+</section>
+</body>
+</html>

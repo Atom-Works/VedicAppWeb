@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{admin/fragments/shell :: page(title=~{::title}, content=~{::section})}">
+<head><title>Users · Vedic Admin</title></head>
+<body>
+<section>
+    <header class="admin-header">
+        <h1>Users</h1>
+        <p class="admin-sub">Block an account, or grant/clear premium. Both take effect the next time that device talks to the server — no app update needed.</p>
+    </header>
+
+    <form class="admin-search" method="get" th:action="@{/admin/users}">
+        <input type="text" name="q" th:value="${q}" placeholder="Search by email or user id"/>
+        <button type="submit">Search</button>
+    </form>
+
+    <table class="admin-table admin-table-wide">
+        <thead>
+        <tr><th>Email</th><th>First seen</th><th>Last seen</th><th>Status</th><th>Premium until</th><th>Actions</th></tr>
+        </thead>
+        <tbody>
+        <tr th:each="u : ${users}">
+            <td>
+                <span th:text="${u.email ?: '(no email)'}"></span>
+                <span class="mono-small" th:text="${u.uid}"></span>
+            </td>
+            <td th:text="${@adminFmt.date(u.createdAt)}"></td>
+            <td th:text="${@adminFmt.date(u.lastSeenAt)}"></td>
+            <td>
+                <span th:if="${u.blocked}" class="tag tag-bad" th:title="${u.blockReason}">Blocked</span>
+                <span th:unless="${u.blocked}" class="tag tag-good">Active</span>
+            </td>
+            <td th:text="${@adminFmt.date(u.premiumUntil)}"></td>
+            <td>
+                <div class="action-group">
+                    <form th:if="${!u.blocked}" method="post" th:action="@{'/admin/users/' + ${u.uid} + '/block'}">
+                        <input type="text" name="reason" placeholder="Reason" class="input-sm"/>
+                        <button type="submit" class="btn-danger">Block</button>
+                    </form>
+                    <form th:if="${u.blocked}" method="post" th:action="@{'/admin/users/' + ${u.uid} + '/unblock'}">
+                        <button type="submit" class="btn-ghost">Unblock</button>
+                    </form>
+                    <form method="post" th:action="@{'/admin/users/' + ${u.uid} + '/premium'}">
+                        <input type="number" name="days" value="30" min="0" class="input-sm" title="Days of premium, 0 = clear"/>
+                        <button type="submit" class="btn-accent">Set premium</button>
+                    </form>
+                </div>
+            </td>
+        </tr>
+        <tr th:if="${users.isEmpty()}"><td colspan="6" class="empty">No matching users.</td></tr>
+        </tbody>
+    </table>
+</section>
+</body>
+</html>

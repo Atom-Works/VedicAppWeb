@@ -1,0 +1,81 @@
+spring:
+  application:
+    name: vedic-web
+  thymeleaf:
+    cache: false
+  flyway:
+    locations: classpath:db/migration
+
+server:
+  port: 8080
+
+vedic:
+  firebase:
+    project-id: vedicapp2026
+    # Path to a Firebase service account JSON key (Firebase console → Project settings → Service accounts
+    # → Generate new private key). Needed only for the Purohits/Bookings pages; everything else works without it.
+    credentials-path: ${FIREBASE_CREDENTIALS_PATH:}
+  admin:
+    bootstrap-username: ${ADMIN_BOOTSTRAP_USERNAME:}
+    bootstrap-password: ${ADMIN_BOOTSTRAP_PASSWORD:}
+  mail:
+    # Off by default everywhere except the aws profile below, so a dev/demo run never tries to send real email.
+    enabled: false
+    from: ${MAIL_FROM:}
+
+---
+# Gmail / Google Workspace SMTP. MAIL_USERNAME is the full address; MAIL_PASSWORD is a 16-character
+# "app password" from https://myaccount.google.com/apppasswords (your normal Gmail password will not work
+# here — Google blocks plain-password SMTP login). Create it on the Gmail account you want mail to come from.
+spring:
+  config:
+    activate:
+      on-profile: aws
+  mail:
+    host: smtp.gmail.com
+    port: 587
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
+    properties:
+      mail.smtp.auth: true
+      mail.smtp.starttls.enable: true
+vedic:
+  mail:
+    enabled: true
+    from: ${MAIL_FROM:${MAIL_USERNAME:}}
+
+---
+# bootRun / local dev only: an in-memory database, so nothing needs to exist on this PC to try the site.
+# The "aws" profile below is for the real deployment, against the AWS MySQL instance.
+spring:
+  config:
+    activate:
+      on-profile: dev
+  datasource:
+    url: jdbc:h2:mem:vedic;MODE=MySQL;DATABASE_TO_UPPER=FALSE
+    driver-class-name: org.h2.Driver
+    username: sa
+    password: ""
+  flyway:
+    locations: classpath:db/migration
+thymeleaf:
+  cache: false
+vedic:
+  admin:
+    bootstrap-username: admin
+    bootstrap-password: change-me-now
+
+---
+spring:
+  config:
+    activate:
+      on-profile: aws
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+  thymeleaf:
+    cache: true
+vedic:
+  firebase:
+    project-id: ${FIREBASE_PROJECT_ID:vedicapp2026}

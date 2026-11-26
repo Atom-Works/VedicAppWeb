@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{admin/fragments/shell :: page(title=~{::title}, content=~{::section})}">
+<head><title>Subscribers · Vedic Admin</title></head>
+<body>
+<section>
+    <header class="admin-header">
+        <h1>Subscribers</h1>
+        <p class="admin-sub">Turn a premium feature off and it is switched off for every subscriber at once — not just new sign-ups — until you turn it back on.</p>
+    </header>
+
+    <div class="stat-row">
+        <div class="stat-card stat-good">
+            <p class="stat-label">Active subscribers</p>
+            <p class="stat-value" th:text="${activeSubscribers}"></p>
+        </div>
+    </div>
+
+    <section class="panel">
+        <h2>Premium features</h2>
+        <table class="admin-table admin-table-wide">
+            <thead><tr><th>Feature</th><th>What it covers</th><th>Status</th><th></th></tr></thead>
+            <tbody>
+            <tr th:each="f : ${features}">
+                <td th:text="${f.first.label}"></td>
+                <td class="feature-desc" th:text="${f.first.description}"></td>
+                <td>
+                    <span th:if="${f.second}" class="tag tag-good">On</span>
+                    <span th:unless="${f.second}" class="tag tag-bad">Off</span>
+                </td>
+                <td>
+                    <form method="post" th:action="@{/admin/subscribers/feature}">
+                        <input type="hidden" name="key" th:value="${f.first.key}"/>
+                        <input type="hidden" name="enabled" th:value="${!f.second}"/>
+                        <button type="submit" th:class="${f.second} ? 'btn-danger' : 'btn-accent'"
+                                th:text="${f.second} ? 'Turn off' : 'Turn on'"></button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+</section>
+</body>
+</html>

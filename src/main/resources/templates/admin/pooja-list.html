@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{admin/fragments/shell :: page(title=~{::title}, content=~{::section})}">
+<head><title>Pooja guides</title></head>
+<body>
+<section>
+    <header class="admin-header">
+        <h1>Pooja guides</h1>
+        <p class="admin-sub">What you need, the mantra and the order of steps — a general guide, varies with family tradition.</p>
+        <p><a th:href="@{/admin/books}">Devotional books &rarr;</a></p>
+    </header>
+    <div class="card-grid">
+        <a class="pooja-card" th:each="p : ${pujas}" th:href="@{'/admin/pooja/' + ${p.id}}">
+            <p class="message-subject" th:text="${p.name}"></p>
+            <p class="message-meta" th:text="${p.whenText}"></p>
+        </a>
+    </div>
+</section>
+</body>
+</html>

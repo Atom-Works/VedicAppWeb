@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{admin/fragments/shell :: page(title=~{::title}, content=~{::section})}">
+<head><title>Numerology</title></head>
+<body>
+<section>
+    <header class="admin-header">
+        <h1>Numerology</h1>
+        <p class="admin-sub">Pythagorean life path (from date of birth) and Chaldean name number.</p>
+    </header>
+    <section class="panel panel-form">
+        <form method="get" th:action="@{/admin/numerology}" class="message-form">
+            <label>Full name<input type="text" name="name" th:value="${name}" required="required"/></label>
+            <label>Date of birth<input type="date" name="dob" th:value="${dob}" required="required"/></label>
+            <button type="submit" class="btn-accent">Calculate</button>
+        </form>
+    </section>
+    <p class="banner banner-bad" th:if="${error != null}" th:text="${error}"></p>
+    <div class="panel-row" th:if="${report != null}">
+        <section class="panel">
+            <h2>Life path number: <span th:text="${report.lifePathNumber}"></span></h2>
+            <p th:text="${report.lifePathMeaning}"></p>
+        </section>
+        <section class="panel">
+            <h2>Name number: <span th:text="${report.nameNumber}"></span></h2>
+            <p th:text="${report.nameMeaning}"></p>
+        </section>
+    </div>
+</section>
+</body>
+</html>

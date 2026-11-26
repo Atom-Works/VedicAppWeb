@@ -1,0 +1,10 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{admin/fragments/shell :: page(title=~{::title}, content=~{::section})}">
+<head><title th:text="${pageTitle}">Policy</title></head>
+<body>
+<section>
+    <header class="admin-header"><h1 th:text="${pageTitle}"></h1></header>
+    <section class="panel policy-body" th:utext="${html}"></section>
+</section>
+</body>
+</html>

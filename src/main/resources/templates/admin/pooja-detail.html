@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{admin/fragments/shell :: page(title=~{::title}, content=~{::section})}">
+<head><title th:text="${puja.name}">Pooja</title></head>
+<body>
+<section>
+    <p><a th:href="@{/admin/pooja}">&larr; All pooja guides</a></p>
+    <header class="admin-header">
+        <h1 th:text="${puja.name}"></h1>
+        <p class="admin-sub" th:text="${puja.whenText}"></p>
+    </header>
+
+    <section class="panel" th:if="${!#strings.isEmpty(puja.mantra)}">
+        <h2>Mantra / shloka</h2>
+        <p class="mantra-text" th:text="${puja.mantra}"></p>
+    </section>
+
+    <div class="panel-row">
+        <section class="panel" th:if="${!puja.items.isEmpty()}">
+            <h2>What you need</h2>
+            <ul><li th:each="it : ${puja.items}" th:text="${it}"></li></ul>
+        </section>
+        <section class="panel" th:if="${!puja.steps.isEmpty()}">
+            <h2>Steps</h2>
+            <ol><li th:each="s : ${puja.steps}" th:text="${s}"></li></ol>
+        </section>
+    </div>
+
+    <section class="panel" th:each="m : ${puja.mantras}">
+        <h2 th:text="${m.title}"></h2>
+        <p class="mantra-text" th:text="${m.text}"></p>
+    </section>
+
+    <p class="admin-sub">A general guide only. It varies with family tradition; consult a priest for important pujas.</p>
+</section>
+</body>
+</html>
