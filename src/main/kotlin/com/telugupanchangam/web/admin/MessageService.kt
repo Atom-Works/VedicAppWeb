@@ -97,14 +97,31 @@ class MessageService(
     /** The Dashboard's quick "push to everyone" composer: bell + Android push only, deliberately never
      *  email (unlike [send], which always tries email too) — this is for a short heads-up, not a blast. */
     @Transactional
-    fun sendPushOnly(subject: String, body: String): Boolean {
-        require(subject.isNotBlank() && subject.length <= 200) { "Subject must be 1-200 characters." }
+    fun sendPushOnly(subject: String, body: String): Boolean = sendInApp(subject, body, MessageTarget.ALL, null, null)
+
+    /**
+     * An in-app notification: it appears in the website and Android bells and is pushed to phones, never emailed.
+     * [senderUid] is the signed-in admin, whose own bell skips a group message; a message to one chosen person is
+     * always shown to them, even when that is the admin. Returns false if the push for "everyone" did not go out
+     * (the bells still show the message).
+     */
+    @Transactional
+    fun sendInApp(subject: String, body: String, target: MessageTarget, targetUid: String?, senderUid: String?): Boolean {
+        require(subject.isNotBlank() && subject.length <= 200) { "Title must be 1-200 characters." }
         require(body.isNotBlank() && body.length <= 10_000) { "Message must be 1-10,000 characters." }
+        val one = targetUid?.takeIf { target == MessageTarget.ONE }
+        require(target != MessageTarget.ONE || (one != null && accounts.find(one) != null)) { "Choose a user." }
+        val excluded = senderUid?.takeIf { target != MessageTarget.ONE }
         db.sql(
-            """INSERT INTO admin_message (subject, body, target, target_uid, sent_count, failed_count, sent_at)
-               VALUES (:subject, :body, 'ALL', NULL, 0, 0, :now)"""
-        ).param("subject", subject).param("body", body).param("now", clock.millis()).update()
-        return notifier.notifyCustom(subject, body)
+            """INSERT INTO admin_message (subject, body, target, target_uid, sent_count, failed_count, sent_at, excluded_uid)
+               VALUES (:subject, :body, :target, :targetUid, 0, 0, :now, :excluded)"""
+        ).param("subject", subject).param("body", body).param("target", target.name).param("targetUid", one)
+            .param("now", clock.millis()).param("excluded", excluded).update()
+
+        if (target == MessageTarget.ALL) return notifier.notifyCustom(subject, body)
+        val uids = recipientsFor(target, one).map { it.uid }.filter { it != excluded }
+        notifier.notifyTokens(deviceTokens.tokensFor(uids), subject, body)
+        return true
     }
 
     @Transactional(readOnly = true)
@@ -117,6 +134,13 @@ class MessageService(
     @Transactional
     fun delete(id: Long) {
         db.sql("DELETE FROM admin_message WHERE id = :id").param("id", id).update()
+    }
+
+    /** "Clear all" on the Notification Logs page: delete every checked row in one go. */
+    @Transactional
+    fun deleteMany(ids: List<Long>) {
+        if (ids.isEmpty()) return
+        db.sql("DELETE FROM admin_message WHERE id IN (:ids)").param("ids", ids).update()
     }
 
     private fun recipientsFor(target: MessageTarget, targetUid: String?): List<AppUser> = when (target) {

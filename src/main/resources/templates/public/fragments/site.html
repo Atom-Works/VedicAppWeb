@@ -8,14 +8,14 @@
     <header class="site-header">
         <div class="site-header-inner">
             <a class="site-logo" th:href="@{/}">
-                <span>Vedic<span class="dot">.</span></span>
                 <span class="nav-mandala" aria-hidden="true"><span class="ring"></span><span class="figure"></span></span>
+                <span>Vedic<span class="dot">.</span></span>
             </a>
             <nav class="site-nav" id="siteNav">
                 <a th:href="@{/}" th:classappend="${activeNav == 'home'} ? ' active'">Home</a>
                 <a th:if="${isAdmin}" th:href="@{/admin/dashboard}">Dashboard</a>
-                <a th:href="@{/download}" th:classappend="${activeNav == 'download'} ? ' active'">Downloads</a>
-                <a th:href="@{/features}" th:classappend="${activeNav == 'features'} ? ' active'">Features</a>
+                <a th:href="@{/download}" th:classappend="${activeNav == 'download'} ? ' active'">Apk Downloads</a>
+                <a th:href="@{/features}" th:classappend="${activeNav == 'features'} ? ' active'">Daily Files</a>
                 <a th:href="@{/about}" th:classappend="${activeNav == 'about'} ? ' active'">About</a>
                 <a th:href="@{/contact}" th:classappend="${activeNav == 'contact'} ? ' active'">Contact</a>
             </nav>
@@ -33,8 +33,8 @@
                 <div class="profile-wrap">
                     <button class="profile-btn" type="button" id="siteProfileBtn" aria-label="Account">
                         <img th:if="${loggedIn}" class="profile-avatar" id="siteProfileAvatar" th:src="@{/profile/image/me}"
-                             alt="" onerror="this.style.display='none'; document.getElementById('siteProfileDefault').style.display='flex';"/>
-                        <span class="profile-avatar profile-avatar-default" id="siteProfileDefault" th:style="${loggedIn} ? 'display:none' : ''">&#128100;</span>
+                             alt="" onerror="this.style.display='none'; document.getElementById('siteProfileDefault').classList.add('visible');"/>
+                        <span class="profile-avatar profile-avatar-default" id="siteProfileDefault" th:classappend="${!loggedIn} ? ' visible'">&#128100;</span>
                     </button>
                     <div class="profile-dropdown" id="siteProfileDropdown">
                         <div th:if="${!loggedIn}" class="profile-dropdown-guest">
@@ -42,9 +42,9 @@
                             <a class="btn-accent-sm" th:href="@{/signup}">Sign up</a>
                         </div>
                         <div th:if="${loggedIn}" class="profile-dropdown-user">
-                            <span class="admin-badge" th:if="${isAdmin}">Logged in Admin</span>
+                            <span class="admin-badge" th:if="${isAdmin}">Logged in as: Admin</span>
                             <label class="profile-dropdown-item" for="siteProfileFileInput">Update profile photo</label>
-                            <input type="file" accept="image/*" id="siteProfileFileInput" style="display:none"/>
+                            <input type="file" accept="image/*" id="siteProfileFileInput" class="visually-hidden"/>
                             <a class="profile-dropdown-item" href="#" id="siteSignOut">Sign out</a>
                         </div>
                     </div>
@@ -87,7 +87,7 @@
             <div class="site-footer-links">
                 <span class="site-footer-heading">Explore</span>
                 <a th:href="@{/about}">About</a>
-                <a th:href="@{/features}">Features</a>
+                <a th:href="@{/features}">Daily Files</a>
                 <a th:href="@{/contact}">Contact</a>
             </div>
             <div class="site-footer-links">

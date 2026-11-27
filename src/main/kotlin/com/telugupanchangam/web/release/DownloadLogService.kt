@@ -41,6 +41,13 @@ class DownloadLogService(private val db: JdbcClient) {
             .query { rs, _ -> VersionDownloads(rs.getString("version_name"), rs.getInt("downloads")) }
             .list()
 
+    /** One user's own download history, for their admin detail page. */
+    @Transactional(readOnly = true)
+    fun forUser(uid: String, limit: Int = 50): List<RecentDownload> =
+        db.sql("SELECT user_uid, version_name, downloaded_at FROM download_log WHERE user_uid = :uid ORDER BY downloaded_at DESC LIMIT :limit")
+            .param("uid", uid).param("limit", limit)
+            .query { rs, _ -> map(rs) }.list()
+
     @Transactional(readOnly = true)
     fun recent(limit: Int = 10): List<RecentDownload> =
         db.sql("SELECT user_uid, version_name, downloaded_at FROM download_log ORDER BY downloaded_at DESC LIMIT :limit")

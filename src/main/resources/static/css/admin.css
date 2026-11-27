@@ -1,7 +1,7 @@
-/* Admin dashboard: "Cosmic Saffron" dark palette, matched to the Android app's dark theme (Theme.kt). */
+/* Admin dashboard: same light, colorful palette as the public site — no dark theme. */
 :root {
-    --night: #0F0B24; --panel: #1D1645; --raised: #2E2563; --gold: #E9B44C; --gold-ink: #1A1206;
-    --violet: #A99BFF; --ivory: #F4EFE6; --mist: #B3ADCF; --good: #2E7D4F; --bad: #C4492B; --border: #342A6E;
+    --night: #F3F4FA; --panel: #FFFFFF; --raised: #F1F2F9; --gold: #E9B44C; --gold-ink: #1A1206;
+    --violet: #6655CC; --ivory: #241C0E; --mist: #6B6456; --good: #2E7D4F; --bad: #C4492B; --border: #E4E3EF;
 }
 * { box-sizing: border-box; }
 body.admin { margin: 0; background: var(--night); color: var(--ivory); font-family: system-ui, -apple-system, sans-serif; }
@@ -22,20 +22,59 @@ h1, h2 { margin: 0; }
 
 /* flex: 1 lets this column fill the space beside the fixed sidebar; max-width + margin: 0 auto then centers
    the actual content inside that space instead of leaving it stuck to the left on a wide screen. */
-.admin-main { flex: 1; padding: 32px 40px; max-width: 1100px; margin: 0 auto; width: 100%; }
+/* No max-width/auto-margin here on purpose: those centred a narrower box inside the remaining flex space,
+   leaving a big empty gap on the right of wide data tables (Users) on anything wider than ~1100px. */
+.admin-main { flex: 1; padding: 32px 40px; width: 100%; }
 .admin-header { margin-bottom: 24px; }
 .admin-sub { color: var(--mist); margin: 6px 0 0; }
 
-.stat-row { display: flex; gap: 16px; margin-bottom: 28px; flex-wrap: wrap; }
-.stat-card { background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 18px 22px; min-width: 160px; flex: 1; }
+/* A real grid (not flex-wrap) so every stat tile — however many there are — lines up in one evenly
+   spaced block instead of wrapping into separate rows of different widths. */
+.stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 20px; margin-bottom: 28px; }
+.stat-card {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 20px 22px;
+    aspect-ratio: 1.3; display: flex; flex-direction: column; justify-content: center;
+}
+.stat-icon {
+    width: 40px; height: 40px; border-radius: 12px; display: flex; align-items: center; justify-content: center;
+    font-size: 1.2em; margin-bottom: 12px; background: var(--raised);
+}
+.stat-card.stat-good .stat-icon { background: rgba(46,125,79,0.18); }
+.stat-card.stat-bad .stat-icon { background: rgba(196,73,43,0.18); }
 .stat-label { color: var(--mist); font-size: 0.85em; margin: 0 0 6px; }
 .stat-value { font-size: 2em; font-weight: 700; margin: 0; color: var(--ivory); }
-.stat-good .stat-value { color: #7FD9A6; }
-.stat-bad .stat-value { color: #F0917A; }
 
-.panel-row { display: flex; gap: 20px; flex-wrap: wrap; align-items: flex-start; }
+/* ---- donut chart: a plain conic-gradient ring, no chart library needed for one ratio -------------- */
+.donut-chart {
+    width: 140px; height: 140px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    margin: 0 auto;
+}
+.donut-hole {
+    width: 100px; height: 100px; border-radius: 50%; background: var(--panel);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+}
+.donut-hole span { font-size: 1.4em; font-weight: 700; color: var(--ivory); }
+.donut-hole small { color: var(--mist); font-size: 0.75em; }
+.donut-legend { display: flex; justify-content: center; gap: 18px; margin-top: 16px; font-size: 0.85em; color: var(--mist); }
+.donut-legend-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; }
+
+/* ---- horizontal progress bars: "Downloads by version" --------------------------------------------- */
+.progress-rows { display: flex; flex-direction: column; gap: 14px; }
+.progress-row-label { display: flex; justify-content: space-between; font-size: 0.85em; margin-bottom: 6px; }
+.progress-row-label .count { color: var(--mist); }
+.progress-track { background: var(--raised); border-radius: 50px; height: 8px; overflow: hidden; }
+.progress-fill { background: var(--gold); height: 100%; border-radius: 50px; }
+.stat-good .stat-value { color: var(--good); }
+.stat-bad .stat-value { color: var(--bad); }
+
+/* align-items: stretch (not flex-start) so every panel in a row matches the tallest sibling's height,
+   instead of each one sizing to its own content and leaving uneven, mismatched card heights. */
+.panel-row { display: flex; gap: 20px; flex-wrap: wrap; align-items: stretch; }
+.panel-row .panel { display: flex; flex-direction: column; }
 .panel { background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 20px 22px; flex: 1; min-width: 320px; }
 .panel-form { flex: 1.1; }
+/* A form-centric page (Alerts) reads better as one centred card than a full-bleed-width one. */
+.panel-narrow { max-width: 640px; margin: 0 auto; }
 .panel-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
 
 .admin-table { width: 100%; border-collapse: collapse; }
@@ -47,11 +86,39 @@ h1, h2 { margin: 0; }
 .empty { color: var(--mist); text-align: center; padding: 20px !important; }
 
 .tag { padding: 3px 10px; border-radius: 50px; font-size: 0.78em; font-weight: 600; }
-.tag-good { background: rgba(46,125,79,0.35); color: #7FD9A6; }
-.tag-bad { background: rgba(196,73,43,0.35); color: #F0917A; }
+.tag-good { background: rgba(46,125,79,0.35); color: var(--good); }
+.tag-bad { background: rgba(196,73,43,0.35); color: var(--bad); }
 
 .action-group { display: flex; gap: 6px; flex-wrap: wrap; }
 .action-group form { display: inline-flex; gap: 4px; }
+
+/* A labelled rule between sections of a merged page (Dashboard: traffic + account overview), so it still
+   reads as distinct topics instead of one undifferentiated page. */
+.admin-section-divider { display: flex; align-items: center; gap: 14px; margin: 36px 0 20px; }
+.admin-section-divider h2 { font-size: 1.1em; white-space: nowrap; margin: 0; color: var(--gold); }
+.admin-section-divider::after { content: ""; flex: 1; height: 1px; background: var(--border); }
+
+/* Two tabs inside one panel (Messages: Compose / Notification log) — same interaction as the public
+   sign-in/sign-up tabs, but its own classes so restyling one never affects the other. */
+.admin-tabs { display: flex; gap: 8px; margin-bottom: 18px; border-bottom: 1px solid var(--border); }
+.admin-tab { padding: 10px 18px; font-weight: 600; font-size: 0.92em; color: var(--mist); border-bottom: 2px solid transparent; margin-bottom: -1px; }
+.admin-tab.active { color: var(--gold-ink); border-bottom-color: var(--gold); }
+.admin-tab-panel { display: none; }
+.admin-tab-panel.active { display: block; }
+
+/* ---- Users table: clickable rows, inline avatar ----------------------------------------------- */
+.user-row { cursor: pointer; }
+.user-row:hover { background: var(--raised); }
+.user-cell { display: flex; align-items: center; gap: 10px; }
+.user-avatar-sm { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; border: 1px solid var(--border); background: var(--raised); flex-shrink: 0; }
+.user-email { display: block; font-weight: 600; }
+
+/* ---- User detail page --------------------------------------------------------------------------- */
+.user-detail-head { display: flex; align-items: center; gap: 16px; margin-top: 10px; }
+.user-detail-avatar { width: 64px; height: 64px; border-radius: 50%; object-fit: cover; border: 1px solid var(--border); background: var(--raised); }
+.detail-list { display: grid; grid-template-columns: auto 1fr; gap: 8px 16px; margin: 0; }
+.detail-list dt { color: var(--mist); font-size: 0.85em; }
+.detail-list dd { margin: 0; }
 .input-sm { width: 70px; padding: 6px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--night); color: var(--ivory); font-size: 0.85em; }
 button, .btn-accent, .btn-danger, .btn-ghost { font-size: 0.85em; padding: 7px 12px; border-radius: 8px; border: none; cursor: pointer; }
 .btn-accent, button[type="submit"] { background: var(--gold); color: var(--gold-ink); font-weight: 600; }
@@ -65,6 +132,16 @@ button, .btn-accent, .btn-danger, .btn-ghost { font-size: 0.85em; padding: 7px 1
 .message-subject { font-weight: 600; margin: 0; }
 .message-meta { color: var(--mist); font-size: 0.82em; margin: 2px 0 0; }
 
+/* Notification Logs: one line per message, with a checkbox for bulk-select and a quick per-row Clear. */
+.logs-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.logs-select-all { display: flex; align-items: center; gap: 8px; color: var(--mist); font-size: 0.9em; }
+.message-list-compact { gap: 0; }
+.message-row {
+    display: flex; align-items: center; gap: 14px; padding: 10px 4px; border-bottom: 1px solid var(--border);
+}
+.message-row .message-subject { flex: 0 0 220px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.message-row .message-meta { flex: 1; margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
 .message-form { display: flex; flex-direction: column; gap: 14px; }
 .message-form label { display: flex; flex-direction: column; gap: 6px; font-size: 0.88em; color: var(--mist); }
 .message-form input, .message-form select, .message-form textarea {
@@ -73,8 +150,8 @@ button, .btn-accent, .btn-danger, .btn-ghost { font-size: 0.85em; padding: 7px 1
 }
 
 .banner { padding: 12px 16px; border-radius: 10px; margin-bottom: 16px; font-size: 0.9em; }
-.banner-good { background: rgba(46,125,79,0.25); color: #7FD9A6; }
-.banner-bad { background: rgba(196,73,43,0.25); color: #F0917A; }
+.banner-good { background: rgba(46,125,79,0.25); color: var(--good); }
+.banner-bad { background: rgba(196,73,43,0.25); color: var(--bad); }
 
 /* Split sign-in page: a dark gradient panel with the zodiac mandala on the left (same mark and spin
    speed as the app's own sign-in screen) — the outer ring of signs turns, the seated figure stays
@@ -84,8 +161,10 @@ button, .btn-accent, .btn-danger, .btn-ghost { font-size: 0.85em; padding: 7px 1
 .login-split { display: flex; min-height: 100vh; }
 .login-left {
     flex: 1.1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; min-width: 320px;
-    background: linear-gradient(135deg, var(--panel), var(--night));
+    /* Deliberately not theme variables: this side is always a bold colorful panel, light or dark theme alike. */
+    background: linear-gradient(135deg, #6655CC, #9C8FFF);
 }
+.login-left .login-credit { color: rgba(255,255,255,0.75); }
 .login-credit { color: var(--mist); font-size: 0.85em; letter-spacing: 0.02em; margin: 0; }
 .login-mandala { position: relative; width: 260px; height: 260px; }
 .login-mandala .ring, .login-mandala .figure {
@@ -101,7 +180,7 @@ button, .btn-accent, .btn-danger, .btn-ghost { font-size: 0.85em; padding: 7px 1
 .login-mandala .figure {
     -webkit-mask-image: url('/img/mandala-figure.png'); mask-image: url('/img/mandala-figure.png');
 }
-.login-right { flex: 1; display: flex; align-items: center; justify-content: center; background: var(--ivory); min-width: 320px; }
+.login-right { flex: 1; display: flex; align-items: center; justify-content: center; background: var(--panel); min-width: 320px; }
 .login-card { width: 320px; display: flex; flex-direction: column; gap: 14px; }
 .login-card h1 { font-size: 1.5em; color: var(--gold-ink); margin-bottom: 0; }
 .login-card .login-sub { color: #7A7262; margin: -8px 0 4px; font-size: 0.92em; }
@@ -111,7 +190,9 @@ button, .btn-accent, .btn-danger, .btn-ghost { font-size: 0.85em; padding: 7px 1
 }
 /* A login card's main action should span the card, not sit at its natural (small) width. */
 .login-card button[type="submit"], .login-card button.btn-primary {
-    width: 100%; padding: 12px; margin-top: 4px; border-radius: 10px; background: var(--gold-ink); color: var(--ivory); font-weight: 600;
+    /* gold-ink is a fixed dark-brown button background regardless of theme, so its text stays fixed light too —
+       not var(--ivory), which now means "dark text" and would be unreadable on this dark button. */
+    width: 100%; padding: 12px; margin-top: 4px; border-radius: 10px; background: var(--gold-ink); color: #fff; font-weight: 600;
     border: none; cursor: pointer; font-size: 1em;
 }
 .admin-error { color: var(--bad); font-size: 0.85em; margin: 0; word-break: break-word; }
@@ -165,7 +246,9 @@ button, .btn-accent, .btn-danger, .btn-ghost { font-size: 0.85em; padding: 7px 1
 .day-nav, .month-nav { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
 .month-nav h1, .month-nav h2 { font-size: 1.2em; }
 
-.hero { background: linear-gradient(135deg, #2A0B5E, #4B3FA8); border-radius: 18px; padding: 22px; margin-bottom: 20px; color: var(--ivory); }
+/* Deliberately not var(--ivory): this card's background is a fixed dark gradient regardless of theme,
+   so its text must stay fixed light too. */
+.hero { background: linear-gradient(135deg, #2A0B5E, #4B3FA8); border-radius: 18px; padding: 22px; margin-bottom: 20px; color: #F4EFE6; }
 .hero-top { display: flex; justify-content: space-between; align-items: flex-start; }
 .hero-weekday { opacity: 0.85; margin: 0; font-size: 0.9em; }
 .hero h1 { font-size: 1.5em; margin-top: 2px; }
@@ -183,8 +266,8 @@ button, .btn-accent, .btn-danger, .btn-ghost { font-size: 0.85em; padding: 7px 1
 .data-table th, .data-table td { padding: 9px 10px; border-bottom: 1px solid var(--border); font-size: 0.88em; text-align: left; overflow-wrap: break-word; }
 .data-table th { color: var(--mist); font-size: 0.76em; text-transform: uppercase; letter-spacing: 0.03em; }
 .data-table td.cell-strong, .data-table .cell-strong { font-weight: 700; }
-.data-table tr.row-good td:first-child { border-left: 3px solid #7FD9A6; padding-left: 8px; }
-.data-table tr.row-bad td:first-child { border-left: 3px solid #F0917A; padding-left: 8px; }
+.data-table tr.row-good td:first-child { border-left: 3px solid var(--good); padding-left: 8px; }
+.data-table tr.row-bad td:first-child { border-left: 3px solid var(--bad); padding-left: 8px; }
 .data-table tr.row-past { opacity: 0.5; }
 .data-table tr.slot-now { outline: 1px solid var(--gold); background: rgba(233,180,76,0.08); }
 .festival-date { white-space: nowrap; }
@@ -248,7 +331,7 @@ button, .btn-accent, .btn-danger, .btn-ghost { font-size: 0.85em; padding: 7px 1
 .toggle-switch { position: relative; display: inline-block; width: 40px; height: 22px; flex-shrink: 0; }
 .toggle-switch input { opacity: 0; width: 0; height: 0; }
 .toggle-slider { position: absolute; inset: 0; background: var(--border); border-radius: 22px; cursor: pointer; transition: background 0.15s ease; }
-.toggle-slider::before { content: ""; position: absolute; width: 16px; height: 16px; left: 3px; top: 3px; background: var(--ivory); border-radius: 50%; transition: transform 0.15s ease; }
+.toggle-slider::before { content: ""; position: absolute; width: 16px; height: 16px; left: 3px; top: 3px; background: var(--panel); border-radius: 50%; transition: transform 0.15s ease; box-shadow: 0 1px 3px rgba(0,0,0,0.25); }
 .toggle-switch input:checked + .toggle-slider { background: var(--good); }
 .toggle-switch input:checked + .toggle-slider::before { transform: translateX(18px); }
 .toggle-switch.toggle-danger input:checked + .toggle-slider { background: var(--bad); }

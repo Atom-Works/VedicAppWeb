@@ -18,9 +18,6 @@
         <aside class="admin-sidebar">
             <div class="admin-logo">Vedic<span>Admin</span></div>
             <nav>
-                <a th:href="@{/admin}" th:class="${tab == 'overview'} ? 'active'">
-                    <span class="nav-dot"></span>Overview
-                </a>
                 <a th:href="@{/admin/dashboard}" th:class="${tab == 'dashboard'} ? 'active'">
                     <span class="nav-dot"></span>Dashboard
                 </a>
@@ -28,19 +25,10 @@
                     <span class="nav-dot"></span>Users
                 </a>
                 <a th:href="@{/admin/messages}" th:class="${tab == 'messages'} ? 'active'">
-                    <span class="nav-dot"></span>Messages
-                </a>
-                <a th:href="@{/admin/notification-logs}" th:class="${tab == 'notification-logs'} ? 'active'">
-                    <span class="nav-dot"></span>Notification Logs
+                    <span class="nav-dot"></span>Alerts
                 </a>
                 <a th:href="@{/admin/subscribers}" th:class="${tab == 'subscribers'} ? 'active'">
                     <span class="nav-dot"></span>Subscribers
-                </a>
-                <a th:href="@{/admin/purohits}" th:class="${tab == 'purohits'} ? 'active'">
-                    <span class="nav-dot"></span>Purohits
-                </a>
-                <a th:href="@{/admin/bookings}" th:class="${tab == 'bookings'} ? 'active'">
-                    <span class="nav-dot"></span>Bookings
                 </a>
                 <a th:href="@{/admin/releases}" th:class="${tab == 'releases'} ? 'active'">
                     <span class="nav-dot"></span>App Release
@@ -48,6 +36,12 @@
                 <p class="nav-section">Panchang</p>
                 <a th:href="@{/admin/today}" th:class="${tab == 'today'} ? 'active'">
                     <span class="nav-dot"></span>Today
+                </a>
+                <a th:href="@{/admin/purohits}" th:class="${tab == 'purohits'} ? 'active'">
+                    <span class="nav-dot"></span>Purohits
+                </a>
+                <a th:href="@{/admin/bookings}" th:class="${tab == 'bookings'} ? 'active'">
+                    <span class="nav-dot"></span>Bookings
                 </a>
                 <a th:href="@{/admin/calendar}" th:class="${tab == 'calendar'} ? 'active'">
                     <span class="nav-dot"></span>Calendar

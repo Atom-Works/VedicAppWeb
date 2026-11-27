@@ -1,19 +1,49 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" th:replace="~{admin/fragments/shell :: page(title=~{::title}, content=~{::section})}">
-<head><title>Messages · Vedic Admin</title></head>
+<head><title>Alerts · Vedic Admin</title></head>
 <body>
 <section>
     <header class="admin-header">
-        <h1>Messages</h1>
-        <p class="admin-sub">Send a reminder or announcement by email — to everyone, just premium or free users, or one person.</p>
+        <h1>Alerts</h1>
+        <p class="admin-sub">Send a reminder or announcement — by email, or only to the bell icon — to everyone, just premium or free users, or one person.</p>
     </header>
+
+    <p class="banner banner-good" th:if="${inAppPushed != null and inAppPushed}">Sent. It is now in the bell on the website and the Android app.</p>
+    <p class="banner banner-bad" th:if="${inAppPushed != null and !inAppPushed}">Saved and shown in the bells, but the Android pop-up did not go out. Check the push notification setup on the server.</p>
 
     <p class="banner banner-good" th:if="${result != null}" th:text="'Sent to ' + ${result.sentCount} + ' recipient(s)' + (${result.failedCount > 0} ? ', ' + ${result.failedCount} + ' failed' : '') + '.'"></p>
     <p class="banner banner-bad" th:if="${error != null}" th:text="${error}"></p>
 
-    <div class="panel-row">
-        <section class="panel panel-form">
-            <h2>New message</h2>
+    <section class="panel panel-narrow">
+        <div class="admin-tabs">
+            <button type="button" class="admin-tab" th:classappend="${activeTab != 'inapp'} ? 'active'" data-tab="compose">Email notification</button>
+            <button type="button" class="admin-tab" th:classappend="${activeTab == 'inapp'} ? 'active'" data-tab="inapp">InApp Notification</button>
+            <button type="button" class="admin-tab" data-tab="log">Notification log</button>
+        </div>
+
+        <div class="admin-tab-panel" th:classappend="${activeTab == 'inapp'} ? 'active'" data-panel="inapp">
+            <p class="admin-sub">Shows in the bell icon for website and Android users, and pops up on their phones. No email is sent. Users see it after they sign in. A group message does not show in your own bell.</p>
+            <form method="post" th:action="@{/admin/messages/inapp}" class="message-form">
+                <label>Send to
+                    <select name="target" id="inAppTarget">
+                        <option value="ALL">Everyone</option>
+                        <option value="PREMIUM">Premium users</option>
+                        <option value="FREE">Free users</option>
+                        <option value="ONE">One user…</option>
+                    </select>
+                </label>
+                <label id="inAppUserRow" style="display:none">One user
+                    <select name="targetUid">
+                        <option th:each="u : ${users}" th:value="${u.uid}" th:text="${u.email ?: u.uid}"></option>
+                    </select>
+                </label>
+                <label>Title<input type="text" name="subject" maxlength="100" required="required"/></label>
+                <label>Message<textarea name="body" rows="4" maxlength="500" required="required"></textarea></label>
+                <button type="submit" class="btn-accent">Send to bell</button>
+            </form>
+        </div>
+
+        <div class="admin-tab-panel" th:classappend="${activeTab != 'inapp'} ? 'active'" data-panel="compose">
             <form method="post" th:action="@{/admin/messages}" class="message-form">
                 <label>Send to
                     <select name="target" id="target">
@@ -32,25 +62,61 @@
                 <label>Message<textarea name="body" rows="6" maxlength="10000" required="required"></textarea></label>
                 <button type="submit" class="btn-accent">Send</button>
             </form>
-            <script>
-                document.getElementById('target').addEventListener('change', function (e) {
-                    document.getElementById('one-user-row').style.display = e.target.value === 'ONE' ? 'block' : 'none';
-                });
-            </script>
-        </section>
+        </div>
 
-        <section class="panel">
-            <h2>Sent before</h2>
-            <ul class="message-list">
-                <li th:each="m : ${history}">
-                    <p class="message-subject" th:text="${m.subject}"></p>
-                    <p class="message-meta" th:text="${m.target} + ' · ' + ${m.sentCount} + ' sent' + (${m.failedCount > 0} ? ', ' + ${m.failedCount} + ' failed' : '') + ' · ' + ${@adminFmt.dateTime(m.sentAt)}"></p>
-                </li>
-                <li th:if="${history.isEmpty()}" class="empty">No messages sent yet.</li>
-            </ul>
-            <a class="btn-ghost-sm" th:href="@{/admin/notification-logs}">View full notification log &amp; delete</a>
-        </section>
-    </div>
+        <div class="admin-tab-panel" data-panel="log">
+            <p class="admin-sub">Every message ever sent — kept here even after a user clears it from their own bell. Deleting here is permanent and removes it from everyone's bell too.</p>
+            <form method="post" th:action="@{/admin/notification-logs/delete-bulk}" id="logsForm">
+                <div class="logs-toolbar">
+                    <label class="logs-select-all"><input type="checkbox" id="logsSelectAll"/> Select all</label>
+                    <button type="submit" class="btn-danger">Clear all selected</button>
+                </div>
+                <ul class="message-list message-list-compact">
+                    <li th:each="m : ${history}" class="message-row">
+                        <input type="checkbox" name="ids" th:value="${m.id}" class="logs-checkbox"/>
+                        <span class="message-subject" th:text="${m.subject}"></span>
+                        <span class="message-meta" th:text="${m.target} + ' · ' + ${m.sentCount} + ' sent' + (${m.failedCount > 0} ? ', ' + ${m.failedCount} + ' failed' : '') + ' · ' + ${@adminFmt.dateTime(m.sentAt)}"></span>
+                        <button type="button" class="btn-ghost-sm logs-clear-one" th:attr="data-id=${m.id}">Clear</button>
+                    </li>
+                    <li th:if="${history.isEmpty()}" class="empty">No messages sent yet.</li>
+                </ul>
+            </form>
+        </div>
+    </section>
+
+    <script th:inline="javascript">
+        document.querySelectorAll('.admin-tab').forEach(function (tab) {
+            tab.addEventListener('click', function () {
+                var name = tab.dataset.tab;
+                document.querySelectorAll('.admin-tab').forEach(function (t) { t.classList.toggle('active', t === tab); });
+                document.querySelectorAll('.admin-tab-panel').forEach(function (p) { p.classList.toggle('active', p.dataset.panel === name); });
+            });
+        });
+        document.getElementById('target').addEventListener('change', function (e) {
+            document.getElementById('one-user-row').style.display = e.target.value === 'ONE' ? 'block' : 'none';
+        });
+        document.getElementById('inAppTarget').addEventListener('change', function (e) {
+            document.getElementById('inAppUserRow').style.display = e.target.value === 'ONE' ? 'block' : 'none';
+        });
+        document.getElementById('logsSelectAll').addEventListener('change', function (e) {
+            document.querySelectorAll('.logs-checkbox').forEach(function (cb) { cb.checked = e.target.checked; });
+        });
+        document.getElementById('logsForm').addEventListener('submit', function (e) {
+            if (!confirm('Permanently delete the selected messages? This removes them from every user\'s bell too.')) e.preventDefault();
+        });
+        document.querySelectorAll('.logs-clear-one').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                if (!confirm('Permanently delete this message? This removes it from every user\'s bell too.')) return;
+                // Admin pages require the CSRF token; the bulk-delete form above already carries it.
+                var csrf = document.querySelector('#logsForm input[name="_csrf"]');
+                var data = new URLSearchParams();
+                if (csrf) data.append('_csrf', csrf.value);
+                fetch('/admin/notification-logs/' + btn.dataset.id + '/delete', { method: 'POST', body: data }).then(function () {
+                    window.location.reload();
+                });
+            });
+        });
+    </script>
 </section>
 </body>
 </html>

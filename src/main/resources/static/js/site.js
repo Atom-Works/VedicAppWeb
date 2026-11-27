@@ -96,7 +96,10 @@ if (profileFileInput) {
     var MAX_BYTES = 1000000;
 
     function drawCrop() {
-        cropCtx.clearRect(0, 0, CANVAS_SIZE, CANVAS_SIZE);
+        // A filled background, not just clearRect: JPEG has no transparency, so any edge the photo doesn't
+        // quite cover (dragged off-centre, odd aspect ratio) would otherwise export as solid black.
+        cropCtx.fillStyle = '#fff';
+        cropCtx.fillRect(0, 0, CANVAS_SIZE, CANVAS_SIZE);
         if (!cropImg) return;
         cropCtx.save();
         cropCtx.translate(CANVAS_SIZE / 2 + offsetX, CANVAS_SIZE / 2 + offsetY);
@@ -173,6 +176,9 @@ if (profileFileInput) {
             var form = new FormData();
             form.append('file', blob, 'profile.jpg');
             fetch('/profile/image', { method: 'POST', body: form }).then(function (r) {
+                // An ended sign-in (for example after a server update) redirects to /login, which fetch follows
+                // and reports as 200 OK, so a redirect means nothing was saved.
+                if (r.redirected || r.status === 401 || r.status === 403) throw new Error('signed out');
                 if (!r.ok) throw new Error('upload failed');
                 cropModal.classList.remove('open');
                 var avatar = document.getElementById('siteProfileAvatar');
@@ -182,8 +188,10 @@ if (profileFileInput) {
                     if (fallback) fallback.style.display = 'none';
                     avatar.src = '/profile/image/me?t=' + Date.now();
                 }
-            }).catch(function () {
-                cropError.textContent = 'Could not save the photo — try again.';
+            }).catch(function (err) {
+                cropError.textContent = err.message === 'signed out'
+                    ? 'You have been signed out. Please sign in again, then save the photo.'
+                    : 'Could not save the photo — try again.';
                 cropError.style.display = 'block';
             });
         });

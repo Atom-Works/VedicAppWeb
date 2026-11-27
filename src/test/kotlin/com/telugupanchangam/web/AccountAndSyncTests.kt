@@ -7,7 +7,9 @@ import com.telugupanchangam.web.sync.AccountBlockedException
 import com.telugupanchangam.web.sync.Change
 import com.telugupanchangam.web.sync.SyncRequestException
 import com.telugupanchangam.web.sync.SyncService
+import org.junit.jupiter.api.Assertions.assertArrayEquals
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertThrows
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -34,6 +36,8 @@ class AccountAndSyncTests {
     @Autowired lateinit var sync: SyncService
     @Autowired lateinit var messages: MessageService
     @Autowired lateinit var json: ObjectMapper
+    @Autowired lateinit var bell: com.telugupanchangam.web.admin.NotificationService
+    @Autowired lateinit var photos: com.telugupanchangam.web.account.ProfileImageService
 
     private fun newUid() = "test-${UUID.randomUUID()}"
 
@@ -134,6 +138,42 @@ class AccountAndSyncTests {
         assertThrows(SyncRequestException::class.java) {
             sync.push(uid, listOf(Change("not_a_real_collection", "x", json.readTree("{}"), updatedAt = System.currentTimeMillis())))
         }
+    }
+
+    @Test
+    fun `an in-app notification reaches users' bells, but not the sending admin's`() {
+        val admin = newUid()
+        val user = newUid()
+        accounts.touch(admin, "admin@example.com")
+        accounts.touch(user, "user@example.com")
+
+        messages.sendInApp("Notice", "For everyone", MessageTarget.ALL, null, admin)
+
+        assertTrue(bell.forUser(user).any { it.subject == "Notice" && it.unread })
+        assertFalse(bell.forUser(admin).any { it.subject == "Notice" })
+    }
+
+    @Test
+    fun `an in-app notification to one user shows only to them, even when they sent it`() {
+        val chosen = newUid()
+        val other = newUid()
+        accounts.touch(chosen, "chosen@example.com")
+        accounts.touch(other, "other@example.com")
+
+        messages.sendInApp("Just you", "Hello", MessageTarget.ONE, chosen, chosen)
+
+        assertTrue(bell.forUser(chosen).any { it.subject == "Just you" })
+        assertFalse(bell.forUser(other).any { it.subject == "Just you" })
+    }
+
+    @Test
+    fun `a saved profile photo can be read back and replaced`() {
+        val uid = newUid()
+        photos.save(uid, byteArrayOf(1, 2, 3))
+        photos.save(uid, byteArrayOf(4, 5))
+
+        assertArrayEquals(byteArrayOf(4, 5), photos.read(uid))
+        assertNull(photos.read(newUid()))
     }
 
     @Test

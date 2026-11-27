@@ -5,6 +5,7 @@ import com.telugupanchangam.app.core.ui.Fmt
 import com.telugupanchangam.engine.core.Language
 import com.telugupanchangam.engine.core.Names
 import com.telugupanchangam.web.account.AccountService
+import com.telugupanchangam.web.account.ProfileImageService
 import com.telugupanchangam.web.pages.CalendarCell
 import com.telugupanchangam.web.pages.DayPageBuilder
 import com.telugupanchangam.web.pages.FestivalMonth
@@ -14,7 +15,12 @@ import com.telugupanchangam.web.pages.NamedNote
 import com.telugupanchangam.web.panchang.ClockFlags
 import com.telugupanchangam.web.panchang.PanchangService
 import com.telugupanchangam.web.panchang.Place
+import com.telugupanchangam.web.release.DownloadLogService
+import org.springframework.http.HttpHeaders
 import org.springframework.http.HttpStatus
+import org.springframework.http.MediaType
+import org.springframework.http.ResponseEntity
+import org.springframework.security.core.annotation.AuthenticationPrincipal
 import org.springframework.stereotype.Controller
 import org.springframework.ui.Model
 import org.springframework.web.bind.annotation.GetMapping
@@ -43,7 +49,9 @@ class AdminController(
     private val accounts: AccountService,
     private val messages: MessageService,
     private val features: FeatureFlagService,
-    private val panchang: PanchangService
+    private val panchang: PanchangService,
+    private val profileImages: ProfileImageService,
+    private val downloadLogs: DownloadLogService
 ) {
     private val place = Place.Hyderabad
     private val flags = ClockFlags()
@@ -52,18 +60,10 @@ class AdminController(
 
     private fun today(): LocalDate = LocalDate.now(place.zone)
 
+    // Overview used to be its own thin page; it's now a section of Dashboard, which is where everything
+    // it showed (user counts, recently seen, recent messages) already lives or has been added.
     @GetMapping("/admin")
-    fun overview(model: Model): String {
-        val users = accounts.list(null)
-        val now = System.currentTimeMillis()
-        model.addAttribute("tab", "overview")
-        model.addAttribute("totalUsers", users.size)
-        model.addAttribute("premiumUsers", users.count { (it.premiumUntil ?: 0) > now })
-        model.addAttribute("blockedUsers", users.count { it.blocked })
-        model.addAttribute("recentUsers", users.take(8))
-        model.addAttribute("recentMessages", messages.history(5))
-        return "admin/overview"
-    }
+    fun overview(): String = "redirect:/admin/dashboard"
 
     @GetMapping("/admin/users")
     fun users(@RequestParam(required = false) q: String?, model: Model): String {
@@ -71,6 +71,21 @@ class AdminController(
         model.addAttribute("q", q.orEmpty())
         model.addAttribute("users", accounts.list(q))
         return "admin/users"
+    }
+
+    @GetMapping("/admin/users/{uid}/photo")
+    fun userPhoto(@PathVariable uid: String): ResponseEntity<ByteArray> {
+        val image = profileImages.read(uid) ?: return ResponseEntity.notFound().build()
+        return ResponseEntity.ok().header(HttpHeaders.CACHE_CONTROL, "no-store").contentType(MediaType.IMAGE_JPEG).body(image)
+    }
+
+    @GetMapping("/admin/users/{uid}")
+    fun userDetail(@PathVariable uid: String, model: Model): String {
+        val user = accounts.find(uid) ?: throw ResponseStatusException(HttpStatus.NOT_FOUND)
+        model.addAttribute("tab", "users")
+        model.addAttribute("u", user)
+        model.addAttribute("downloads", downloadLogs.forUser(uid))
+        return "admin/user-detail"
     }
 
     @PostMapping("/admin/users/{uid}/block")
@@ -96,7 +111,7 @@ class AdminController(
     @GetMapping("/admin/messages")
     fun messagesPage(model: Model): String {
         model.addAttribute("tab", "messages")
-        model.addAttribute("history", messages.history())
+        model.addAttribute("history", messages.history(200))
         model.addAttribute("users", accounts.list(null))
         return "admin/messages"
     }
@@ -109,24 +124,44 @@ class AdminController(
     ): String {
         val result = runCatching { messages.send(subject, body, target, targetUid) }
         model.addAttribute("tab", "messages")
-        model.addAttribute("history", messages.history())
+        model.addAttribute("history", messages.history(200))
         model.addAttribute("users", accounts.list(null))
         result.onSuccess { model.addAttribute("result", it) }
         result.onFailure { model.addAttribute("error", it.message) }
         return "admin/messages"
     }
 
-    @GetMapping("/admin/notification-logs")
-    fun notificationLogs(model: Model): String {
-        model.addAttribute("tab", "notification-logs")
+    /** The "InApp Notification" tab: bell and phone push only, no email. */
+    @PostMapping("/admin/messages/inapp")
+    fun sendInApp(
+        @RequestParam subject: String, @RequestParam body: String,
+        @RequestParam target: MessageTarget, @RequestParam(required = false) targetUid: String?,
+        @AuthenticationPrincipal principal: Any?, model: Model
+    ): String {
+        val result = runCatching { messages.sendInApp(subject.trim(), body.trim(), target, targetUid, principal as? String) }
+        model.addAttribute("tab", "messages")
+        model.addAttribute("activeTab", "inapp")
         model.addAttribute("history", messages.history(200))
-        return "admin/notification-logs"
+        model.addAttribute("users", accounts.list(null))
+        result.onSuccess { model.addAttribute("inAppPushed", it) }
+        result.onFailure { model.addAttribute("error", it.message) }
+        return "admin/messages"
     }
+
+    // Notification Logs used to be its own page; it's now the log section of Messages.
+    @GetMapping("/admin/notification-logs")
+    fun notificationLogs(): String = "redirect:/admin/messages"
 
     @PostMapping("/admin/notification-logs/{id}/delete")
     fun deleteNotificationLog(@PathVariable id: Long): String {
         messages.delete(id)
-        return "redirect:/admin/notification-logs"
+        return "redirect:/admin/messages"
+    }
+
+    @PostMapping("/admin/notification-logs/delete-bulk")
+    fun deleteNotificationLogsBulk(@RequestParam(required = false) ids: List<Long>?): String {
+        messages.deleteMany(ids.orEmpty())
+        return "redirect:/admin/messages"
     }
 
     @GetMapping("/admin/subscribers")

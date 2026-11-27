@@ -8,7 +8,8 @@ import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.RequestParam
 
-/** Traffic analytics (page views) and the admin push-notification composer — the Android bell icon shows these. */
+/** Traffic analytics (page views), the account overview, and the admin push-notification composer — merged
+ *  into one page since they were three thin pages of the same "how's the product doing" information. */
 @Controller
 class DashboardController(
     private val pageViews: PageViewService,
@@ -24,13 +25,22 @@ class DashboardController(
         model.addAttribute("viewsToday", pageViews.totalViews(1))
         model.addAttribute("views7d", pageViews.totalViews(7))
         model.addAttribute("views30d", pageViews.totalViews(30))
-        model.addAttribute("downloadsByVersion", downloadLogs.perVersion())
         model.addAttribute("recentDownloads", downloadLogs.recent())
         model.addAttribute("downloads7d", downloadLogs.totalDownloads(7))
         val users = accounts.list(null)
+        // Recent downloads only stores the Firebase uid; show the email people actually recognise instead.
+        model.addAttribute("uidToEmail", users.associate { it.uid to (it.email ?: it.uid) })
+        val premiumCount = users.count { it.premiumUntil != null && it.premiumUntil > System.currentTimeMillis() }
         model.addAttribute("totalUsers", users.size)
-        model.addAttribute("premiumUsers", users.count { it.premiumUntil != null && it.premiumUntil > System.currentTimeMillis() })
+        model.addAttribute("premiumUsers", premiumCount)
         model.addAttribute("blockedUsers", users.count { it.blocked })
+        model.addAttribute("recentUsers", users.take(8))
+        model.addAttribute("recentMessages", messages.history(5))
+        // Whole numbers only — rounding to one decimal on a handful of users (e.g. 1/3) reads as false precision.
+        model.addAttribute("premiumPct", if (users.isEmpty()) 0 else (premiumCount * 100 / users.size))
+        val downloadsByVersion = downloadLogs.perVersion()
+        model.addAttribute("downloadsByVersion", downloadsByVersion)
+        model.addAttribute("maxVersionDownloads", downloadsByVersion.maxOfOrNull { it.downloads } ?: 1)
         return "admin/dashboard"
     }
 

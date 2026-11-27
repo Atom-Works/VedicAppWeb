@@ -1,85 +1,15 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" th:replace="~{public/fragments/site :: page(title=~{::title}, content=~{::section}, activeNav=${activeNav}, loggedIn=${loggedIn}, isAdmin=${isAdmin})}">
-<head><title>Features — Vedic</title></head>
+<head><title>Daily Files — Vedic</title></head>
 <body>
 <section>
 
     <div class="site-section" style="padding-top: 56px;">
         <div class="site-section-head" style="max-width: 760px;">
-            <span class="site-eyebrow">Features</span>
-            <h2>Everything inside the app</h2>
-            <p>A full rundown of what Vedic does today.</p>
+            <span class="site-eyebrow">Daily Files</span>
+            <h2>Daily Files</h2>
+            <p>Coming soon.</p>
         </div>
-
-        <div class="feature-rows">
-            <div class="feature-row">
-                <div class="feature-icon">🪔</div>
-                <div>
-                    <h3>Daily Panchangam</h3>
-                    <p>Tithi, nakshatra, yoga, karana, sunrise, sunset, moonrise/moonset and Rahu Kalam, computed for
-                        your exact location and date — with a sunrise alarm so you never miss the start of the day.</p>
-                </div>
-            </div>
-            <div class="feature-row">
-                <div class="feature-icon">📅</div>
-                <div>
-                    <h3>Calendar &amp; Festivals</h3>
-                    <p>A full month view with every festival and special day marked, filterable by region and
-                        matched against the printed calendars people already follow.</p>
-                </div>
-            </div>
-            <div class="feature-row">
-                <div class="feature-icon">⏳</div>
-                <div>
-                    <h3>Muhurtham</h3>
-                    <p>Find the next auspicious window for weddings, travel, griha pravesh and other important
-                        events, with clear reasons for why a time is favourable.</p>
-                </div>
-            </div>
-            <div class="feature-row">
-                <div class="feature-icon">🪐</div>
-                <div>
-                    <h3>Kundli</h3>
-                    <p>Generate a birth chart from date, time and place of birth, and read a plain-language
-                        explanation of what it means — not just a grid of planetary positions.</p>
-                </div>
-            </div>
-            <div class="feature-row">
-                <div class="feature-icon">🔢</div>
-                <div>
-                    <h3>Numerology</h3>
-                    <p>Name and birth-date based numerology readings, kept simple and grounded.</p>
-                </div>
-            </div>
-            <div class="feature-row">
-                <div class="feature-icon">🧭</div>
-                <div>
-                    <h3>Vastu</h3>
-                    <p>Practical Vastu guidance for home and layout questions.</p>
-                </div>
-            </div>
-            <div class="feature-row">
-                <div class="feature-icon">🛕</div>
-                <div>
-                    <h3>Temples &amp; Purohit Booking</h3>
-                    <p>Browse nearby temples and poojas, and book a purohit directly from the app.</p>
-                </div>
-            </div>
-            <div class="feature-row">
-                <div class="feature-icon">⚙️</div>
-                <div>
-                    <h3>Choice of calculation method</h3>
-                    <p>Switch between Drik (Lahiri/Raman) and classical Surya Siddhanta at any time — Surya
-                        Siddhanta is the default, matched to print-calendar accuracy.</p>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <div class="cta-banner" th:if="${!loggedIn}">
-        <h2>Ready to try it?</h2>
-        <p>Sign up free, then download the app from your account.</p>
-        <a class="btn-accent-lg" th:href="@{/signup}">Create free account</a>
     </div>
 
 </section>

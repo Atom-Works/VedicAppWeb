@@ -18,13 +18,13 @@ class ProfileController(private val images: ProfileImageService) {
     @GetMapping("/profile/image/me")
     fun myImage(@AuthenticationPrincipal principal: Any?): ResponseEntity<ByteArray> {
         val uid = principal as? String ?: return ResponseEntity.notFound().build()
-        val file = images.file(uid) ?: return ResponseEntity.notFound().build()
+        val image = images.read(uid) ?: return ResponseEntity.notFound().build()
         return ResponseEntity.ok()
             // Always re-fetch: the uid-keyed file can change at any time, and the URL never changes to tell the
             // browser that (the modal only appends ?t=... on its own <img>, not on a fresh page load).
             .header(HttpHeaders.CACHE_CONTROL, "no-store")
             .contentType(MediaType.IMAGE_JPEG)
-            .body(file.readBytes())
+            .body(image)
     }
 
     @PostMapping("/profile/image")

@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{admin/fragments/shell :: page(title=~{::title}, content=~{::section})}">
+<head><title>User · Vedic Admin</title></head>
+<body>
+<section>
+    <header class="admin-header">
+        <a th:href="@{/admin/users}" class="btn-ghost-sm" style="margin-bottom: 14px; display: inline-block;">&larr; Back to Users</a>
+        <div class="user-detail-head">
+            <img class="user-detail-avatar" th:src="@{'/admin/users/' + ${u.uid} + '/photo'}" alt=""
+                 onerror="this.style.display='none'"/>
+            <div>
+                <h1 th:text="${u.email ?: '(no email)'}"></h1>
+                <p class="mono-small" th:text="${u.uid}"></p>
+            </div>
+        </div>
+    </header>
+
+    <div class="panel-row">
+        <section class="panel">
+            <h2>Account</h2>
+            <dl class="detail-list">
+                <dt>Registered</dt><dd th:text="${@adminFmt.date(u.createdAt)}"></dd>
+                <dt>Last seen</dt><dd th:text="${@adminFmt.date(u.lastSeenAt)}"></dd>
+                <dt>Status</dt>
+                <dd>
+                    <span th:if="${u.blocked}" class="tag tag-bad" th:title="${u.blockReason}">Blocked</span>
+                    <span th:unless="${u.blocked}" class="tag tag-good">Active</span>
+                </dd>
+                <dt>Premium until</dt><dd th:text="${@adminFmt.date(u.premiumUntil)}"></dd>
+            </dl>
+        </section>
+
+        <section class="panel">
+            <h2>Download history</h2>
+            <table class="admin-table">
+                <thead><tr><th>Version</th><th>Downloaded</th></tr></thead>
+                <tbody>
+                <tr th:each="d : ${downloads}">
+                    <td th:text="${d.versionName}"></td>
+                    <td th:text="${#temporals.format(d.downloadedAt, 'd MMM yyyy, HH:mm')} + ' UTC'"></td>
+                </tr>
+                <tr th:if="${downloads.isEmpty()}"><td colspan="2" class="empty">No downloads yet.</td></tr>
+                </tbody>
+            </table>
+        </section>
+    </div>
+</section>
+</body>
+</html>

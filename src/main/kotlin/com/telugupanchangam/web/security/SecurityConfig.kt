@@ -22,7 +22,13 @@ import org.springframework.security.web.authentication.LoginUrlAuthenticationEnt
 import org.springframework.security.web.header.writers.ContentSecurityPolicyHeaderWriter
 
 private const val FIREBASE_KEYS = "https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com"
-private const val CSP = "default-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'"
+// img-src allows data: so the profile-photo crop modal can preview the picked file (FileReader gives it
+// as a data: URL before it's ever uploaded) — default-src alone does not cover that. script-src needs
+// 'unsafe-inline' (same as userSecurity's CSP below) because admin templates use inline <script> blocks
+// and onchange/onclick/onerror attributes (row-click-to-detail, toggle auto-submit, the profile avatar's
+// broken-image fallback, confirm() dialogs) — without it the browser silently drops every one of them,
+// with no visible error, which is exactly what made those features look broken rather than fail loudly.
+private const val CSP = "default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'; script-src 'self' 'unsafe-inline'"
 
 /** Spring Security's Jwt#getSubject() is typed String? in Kotlin; [firebaseValidator] already requires a
  *  non-blank "sub" claim before a token is accepted at all, so this is always present in practice. */
@@ -106,7 +112,7 @@ class SecurityConfig {
             .headers {
                 it.contentSecurityPolicy { csp ->
                     csp.policyDirectives(
-                        "default-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'; " +
+                        "default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'; " +
                             "script-src 'self' 'unsafe-inline' https://www.gstatic.com https://accounts.google.com; " +
                             "connect-src 'self' https://www.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firebaseinstallations.googleapis.com https://oauth2.googleapis.com; " +
                             "frame-src https://accounts.google.com https://vedicapp2026.firebaseapp.com"

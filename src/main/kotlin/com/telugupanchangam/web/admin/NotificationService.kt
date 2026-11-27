@@ -19,7 +19,8 @@ class NotificationService(private val db: JdbcClient, private val accounts: Acco
         val premium = (user.premiumUntil ?: 0) > System.currentTimeMillis()
         val rows = db.sql(
             """SELECT id, subject, body, sent_at FROM admin_message
-               WHERE id > :cleared AND (target = 'ALL' OR (target = 'ONE' AND target_uid = :uid)
+               WHERE id > :cleared AND (excluded_uid IS NULL OR excluded_uid <> :uid)
+                  AND (target = 'ALL' OR (target = 'ONE' AND target_uid = :uid)
                   OR (target = 'PREMIUM' AND :premium) OR (target = 'FREE' AND :free))
                ORDER BY sent_at DESC LIMIT :limit"""
         ).param("uid", uid).param("premium", premium).param("free", !premium).param("limit", limit)
