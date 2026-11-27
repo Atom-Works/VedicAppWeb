@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<!-- The public pages' shell: same split layout and mandala mark as the admin login, with Google CDN scripts allowed. -->
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<th:block th:fragment="page(title, content)">
+    <!DOCTYPE html>
+    <html lang="en">
+    <head>
+        <meta charset="UTF-8"/>
+        <meta name="viewport" content="width=device-width, initial-scale=1"/>
+        <title th:replace="${title}">Vedic</title>
+        <link rel="stylesheet" th:href="@{/css/admin.css}"/>
+    </head>
+    <body class="admin">
+    <div class="login-split">
+        <div class="login-left">
+            <div class="login-mandala">
+                <div class="ring"></div>
+                <div class="figure"></div>
+            </div>
+            <p class="login-credit">Powered by AtomWorks</p>
+        </div>
+        <div class="login-right" th:insert="${content}"></div>
+    </div>
+    </body>
+    </html>
+</th:block>
+</body>
+</html>

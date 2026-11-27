@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{public/fragments/site :: page(title=~{::title}, content=~{::section}, activeNav=${activeNav}, loggedIn=${loggedIn}, isAdmin=${isAdmin})}">
+<head><title>Contact — Vedic</title></head>
+<body>
+<section>
+
+    <div class="site-section" style="padding-top: 56px;">
+        <div class="site-section-head" style="max-width: 760px;">
+            <span class="site-eyebrow">Contact</span>
+            <h2>Get in touch</h2>
+            <p>Questions, feedback or a problem with your account — we read every message.</p>
+        </div>
+
+        <div class="contact-grid">
+            <div class="contact-card">
+                <h3>Email</h3>
+                <p>For account or app issues:</p>
+                <a class="contact-email" href="mailto:support@vedicapp.co.in">support@vedicapp.co.in</a>
+            </div>
+            <div class="contact-card">
+                <h3>Before you write in</h3>
+                <p>Trouble signing in? Try <a th:href="@{/forgot-password}" style="color: var(--gold);">resetting your password</a> first.</p>
+            </div>
+        </div>
+    </div>
+
+</section>
+</body>
+</html>

@@ -1,6 +1,9 @@
 package com.telugupanchangam.web.admin
 
 import com.telugupanchangam.web.account.AccountService
+import com.telugupanchangam.web.account.AppUser
+import com.telugupanchangam.web.release.DeviceTokenService
+import com.telugupanchangam.web.release.ReleaseNotifier
 import org.slf4j.LoggerFactory
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.jdbc.core.simple.JdbcClient
@@ -31,7 +34,9 @@ class MessageService(
     // dependency is optional, instead of failing the whole application to start.
     private val mailSender: JavaMailSender?,
     @Value("\${vedic.mail.from:}") private val fromAddress: String,
-    @Value("\${vedic.mail.enabled:false}") private val enabled: Boolean
+    @Value("\${vedic.mail.enabled:false}") private val enabled: Boolean,
+    private val notifier: ReleaseNotifier,
+    private val deviceTokens: DeviceTokenService
 ) {
     private val log = LoggerFactory.getLogger(MessageService::class.java)
     private val clock: Clock = Clock.systemUTC()
@@ -42,12 +47,13 @@ class MessageService(
         require(subject.isNotBlank() && subject.length <= 200) { "Subject must be 1-200 characters." }
         require(body.isNotBlank() && body.length <= 10_000) { "Message must be 1-10,000 characters." }
 
-        val recipients = recipientsFor(target, targetUid)
+        val recipientUsers = recipientsFor(target, targetUid)
+        val recipients = recipientUsers.mapNotNull { it.email }
         var sent = 0
         var failed = 0
         val sender = mailSender
-        if (!enabled || sender == null) {
-            log.warn("Email sending is off (vedic.mail.enabled=false or no SMTP configured): not emailing ${recipients.size} recipient(s). Subject: $subject")
+        if (!enabled || sender == null || fromAddress.isBlank()) {
+            log.warn("Email sending is off or has no from-address configured (vedic.mail.enabled=$enabled, SMTP bean present=${sender != null}, from='$fromAddress'): not emailing ${recipients.size} recipient(s). Subject: $subject")
             failed = recipients.size
         } else {
             for (email in recipients) {
@@ -74,7 +80,31 @@ class MessageService(
             .update()
         // Same transaction, same thread, same pooled connection: LAST_INSERT_ID() reliably refers to the row just inserted.
         val id = db.sql("SELECT LAST_INSERT_ID()").query(Long::class.java).single()
+
+        // The website bell picks this up on its own (it reads admin_message directly by target). For the
+        // Android bell: "everyone" goes out on the shared topic every signed-in phone is subscribed to;
+        // a targeted send instead goes straight to that group's registered device tokens, if any.
+        if (target == MessageTarget.ALL) {
+            notifier.notifyCustom(subject, body)
+        } else {
+            val tokens = deviceTokens.tokensFor(recipientUsers.map { it.uid })
+            notifier.notifyTokens(tokens, subject, body)
+        }
+
         return SentMessage(id, subject, body, target, targetUid, sent, failed, now)
+    }
+
+    /** The Dashboard's quick "push to everyone" composer: bell + Android push only, deliberately never
+     *  email (unlike [send], which always tries email too) — this is for a short heads-up, not a blast. */
+    @Transactional
+    fun sendPushOnly(subject: String, body: String): Boolean {
+        require(subject.isNotBlank() && subject.length <= 200) { "Subject must be 1-200 characters." }
+        require(body.isNotBlank() && body.length <= 10_000) { "Message must be 1-10,000 characters." }
+        db.sql(
+            """INSERT INTO admin_message (subject, body, target, target_uid, sent_count, failed_count, sent_at)
+               VALUES (:subject, :body, 'ALL', NULL, 0, 0, :now)"""
+        ).param("subject", subject).param("body", body).param("now", clock.millis()).update()
+        return notifier.notifyCustom(subject, body)
     }
 
     @Transactional(readOnly = true)
@@ -82,11 +112,18 @@ class MessageService(
         db.sql("SELECT * FROM admin_message ORDER BY sent_at DESC LIMIT :limit").param("limit", limit)
             .query { rs, _ -> map(rs) }.list()
 
-    private fun recipientsFor(target: MessageTarget, targetUid: String?): List<String> = when (target) {
-        MessageTarget.ONE -> listOfNotNull(targetUid?.let(accounts::find)?.email)
-        MessageTarget.ALL -> accounts.list(null).mapNotNull { it.email }
-        MessageTarget.PREMIUM -> accounts.list(null).filter { (it.premiumUntil ?: 0) > clock.millis() }.mapNotNull { it.email }
-        MessageTarget.FREE -> accounts.list(null).filter { (it.premiumUntil ?: 0) <= clock.millis() }.mapNotNull { it.email }
+    /** Permanently removes a log entry. Unlike a user's own "clear" (just a per-user seen marker), this
+     *  actually deletes the row, so it also stops showing in that user's bell. */
+    @Transactional
+    fun delete(id: Long) {
+        db.sql("DELETE FROM admin_message WHERE id = :id").param("id", id).update()
+    }
+
+    private fun recipientsFor(target: MessageTarget, targetUid: String?): List<AppUser> = when (target) {
+        MessageTarget.ONE -> listOfNotNull(targetUid?.let(accounts::find))
+        MessageTarget.ALL -> accounts.list(null)
+        MessageTarget.PREMIUM -> accounts.list(null).filter { (it.premiumUntil ?: 0) > clock.millis() }
+        MessageTarget.FREE -> accounts.list(null).filter { (it.premiumUntil ?: 0) <= clock.millis() }
     }
 
     private fun map(rs: ResultSet) = SentMessage(

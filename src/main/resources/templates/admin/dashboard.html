@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{admin/fragments/shell :: page(title=~{::title}, content=~{::section})}">
+<head><title>Dashboard · Vedic Admin</title></head>
+<body>
+<section>
+    <header class="admin-header">
+        <h1>Dashboard</h1>
+        <p class="admin-sub">Traffic on the public site, and announcements pushed to every signed-in user's bell icon.</p>
+    </header>
+
+    <div class="stat-row">
+        <div class="stat-card">
+            <p class="stat-label">Page views today</p>
+            <p class="stat-value" th:text="${viewsToday}"></p>
+        </div>
+        <div class="stat-card">
+            <p class="stat-label">Page views (7 days)</p>
+            <p class="stat-value" th:text="${views7d}"></p>
+        </div>
+        <div class="stat-card">
+            <p class="stat-label">Page views (30 days)</p>
+            <p class="stat-value" th:text="${views30d}"></p>
+        </div>
+        <div class="stat-card">
+            <p class="stat-label">Total users</p>
+            <p class="stat-value" th:text="${totalUsers}"></p>
+        </div>
+        <div class="stat-card">
+            <p class="stat-label">APK downloads (7 days)</p>
+            <p class="stat-value" th:text="${downloads7d}"></p>
+        </div>
+        <div class="stat-card stat-good">
+            <p class="stat-label">Premium</p>
+            <p class="stat-value" th:text="${premiumUsers}"></p>
+        </div>
+        <div class="stat-card stat-bad">
+            <p class="stat-label">Blocked</p>
+            <p class="stat-value" th:text="${blockedUsers}"></p>
+        </div>
+    </div>
+
+    <div class="panel-row">
+        <div class="panel">
+            <div class="panel-head"><h2>Page views, last 14 days</h2></div>
+            <div class="view-chart">
+                <div class="view-bar-col" th:each="d : ${dailyViews}">
+                    <div class="view-bar" th:style="'height:' + ${d.views == 0 ? 2 : (10 + d.views)} + 'px'" th:title="${d.views} + ' views'"></div>
+                    <span class="view-bar-label" th:text="${#temporals.format(d.day, 'd MMM')}"></span>
+                </div>
+            </div>
+        </div>
+        <div class="panel">
+            <div class="panel-head"><h2>Top pages (14 days)</h2></div>
+            <table class="admin-table">
+                <thead><tr><th>Path</th><th>Views</th></tr></thead>
+                <tbody>
+                <tr th:each="p : ${topPages}">
+                    <td class="mono-small" th:text="${p.path}"></td>
+                    <td th:text="${p.views}"></td>
+                </tr>
+                <tr th:if="${topPages.isEmpty()}"><td colspan="2" class="empty">No page views recorded yet.</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="panel-row">
+        <div class="panel">
+            <div class="panel-head"><h2>Downloads by version</h2></div>
+            <div class="view-chart">
+                <div class="view-bar-col" th:each="v : ${downloadsByVersion}">
+                    <div class="view-bar" th:style="'height:' + ${10 + v.downloads * 4} + 'px'" th:title="${v.downloads} + ' downloads'"></div>
+                    <span class="view-bar-label" th:text="${v.versionName}"></span>
+                </div>
+                <p class="empty" th:if="${downloadsByVersion.isEmpty()}">No downloads recorded yet.</p>
+            </div>
+        </div>
+        <div class="panel">
+            <div class="panel-head"><h2>Recent downloads</h2></div>
+            <table class="admin-table">
+                <thead><tr><th>User</th><th>Version</th><th>When</th></tr></thead>
+                <tbody>
+                <tr th:each="d : ${recentDownloads}">
+                    <td class="mono-small" th:text="${d.userUid}"></td>
+                    <td th:text="${d.versionName}"></td>
+                    <td th:text="${#temporals.format(d.downloadedAt, 'd MMM yyyy, HH:mm')} + ' UTC'"></td>
+                </tr>
+                <tr th:if="${recentDownloads.isEmpty()}"><td colspan="3" class="empty">No downloads recorded yet.</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="panel-row">
+        <div class="panel panel-form">
+            <div class="panel-head"><h2>Send a notification</h2></div>
+            <p class="feature-desc">Goes out instantly to every signed-in user's Android bell icon — use it for announcements, not just app updates.</p>
+            <p class="banner banner-good" th:if="${param.notified != null and param.notified[0] == 'true'}">Notification sent.</p>
+            <p class="banner banner-bad" th:if="${param.notified != null and param.notified[0] == 'false'}">Saved and shown in every signed-in user's website bell — but the Android push itself didn't go out, since push notifications aren't configured on the server.</p>
+            <form method="post" th:action="@{/admin/dashboard/notify}" class="message-form">
+                <label>Title<input type="text" name="title" maxlength="100" required="required"/></label>
+                <label>Message<textarea name="body" rows="3" maxlength="500" required="required"></textarea></label>
+                <button type="submit" class="btn-accent">Send to all users</button>
+            </form>
+        </div>
+    </div>
+</section>
+</body>
+</html>

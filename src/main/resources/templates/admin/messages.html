@@ -48,6 +48,7 @@
                 </li>
                 <li th:if="${history.isEmpty()}" class="empty">No messages sent yet.</li>
             </ul>
+            <a class="btn-ghost-sm" th:href="@{/admin/notification-logs}">View full notification log &amp; delete</a>
         </section>
     </div>
 </section>

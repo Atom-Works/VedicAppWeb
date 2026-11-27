@@ -1,0 +1,1 @@
+ALTER TABLE app_release ADD COLUMN file_size BIGINT NOT NULL DEFAULT 0;

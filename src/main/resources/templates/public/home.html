@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{public/fragments/site :: page(title=~{::title}, content=~{::section}, activeNav=${activeNav}, loggedIn=${loggedIn}, isAdmin=${isAdmin})}">
+<head><title>Vedic — Daily Panchangam, Kundli &amp; Muhurtham</title></head>
+<body>
+<section>
+
+    <div class="hero">
+        <div>
+            <h1>Traditional Vedic wisdom, <span class="gold">calculated precisely</span>, every single day.</h1>
+            <p>Daily Panchangam, Kundli, Muhurtham, festivals and more — built on both classical Surya Siddhanta
+                and modern Drik (Lahiri/Raman) calculations, so you can trust every tithi and nakshatra.</p>
+            <div class="hero-cta">
+                <a class="btn-accent-lg" th:if="${!loggedIn}" th:href="@{/signup}">Create free account</a>
+            </div>
+            <p class="hero-signin" th:if="${!loggedIn}">Already have an account? <a th:href="@{/login}">Sign in</a></p>
+        </div>
+        <div class="hero-art">
+            <div class="site-mandala" role="img" aria-label="Zodiac mandala">
+                <div class="ring"></div>
+                <div class="figure"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="site-section">
+        <div class="site-section-head">
+            <span class="site-eyebrow">Why Vedic</span>
+            <h2>Everything a Panchangam should be</h2>
+            <p>One app for your daily auspicious timings, horoscope and temple visits — no gemstone upsells, just tradition done right.</p>
+        </div>
+        <div class="feature-grid">
+            <div class="feature-card" th:classappend="${!loggedIn} ? ' feature-locked'" th:attr="data-locked=${!loggedIn}">
+                <span class="feature-lock" th:if="${!loggedIn}">🔒</span>
+                <div class="feature-icon">🪔</div>
+                <h3>Daily Panchangam</h3>
+                <p>Tithi, nakshatra, yoga, karana, sunrise/sunset and Rahu Kalam for your exact location, every day.</p>
+            </div>
+            <div class="feature-card" th:classappend="${!loggedIn} ? ' feature-locked'" th:attr="data-locked=${!loggedIn}">
+                <span class="feature-lock" th:if="${!loggedIn}">🔒</span>
+                <div class="feature-icon">🪐</div>
+                <h3>Kundli &amp; Horoscope</h3>
+                <p>Generate a birth chart and read what it means in plain language, not just raw planetary positions.</p>
+            </div>
+            <div class="feature-card" th:classappend="${!loggedIn} ? ' feature-locked'" th:attr="data-locked=${!loggedIn}">
+                <span class="feature-lock" th:if="${!loggedIn}">🔒</span>
+                <div class="feature-icon">⏳</div>
+                <h3>Muhurtham Timings</h3>
+                <p>Find the next auspicious window for weddings, travel, griha pravesh and other important events.</p>
+            </div>
+            <div class="feature-card" th:classappend="${!loggedIn} ? ' feature-locked'" th:attr="data-locked=${!loggedIn}">
+                <span class="feature-lock" th:if="${!loggedIn}">🔒</span>
+                <div class="feature-icon">📅</div>
+                <h3>Festival Calendar</h3>
+                <p>Every major festival and special day, matched to the printed calendar you already trust.</p>
+            </div>
+            <div class="feature-card" th:classappend="${!loggedIn} ? ' feature-locked'" th:attr="data-locked=${!loggedIn}">
+                <span class="feature-lock" th:if="${!loggedIn}">🔒</span>
+                <div class="feature-icon">🛕</div>
+                <h3>Temples &amp; Purohits</h3>
+                <p>Look up nearby temples and book a purohit for poojas, without leaving the app.</p>
+            </div>
+            <div class="feature-card" th:classappend="${!loggedIn} ? ' feature-locked'" th:attr="data-locked=${!loggedIn}">
+                <span class="feature-lock" th:if="${!loggedIn}">🔒</span>
+                <div class="feature-icon">🔢</div>
+                <h3>Numerology &amp; Vastu</h3>
+                <p>Simple, grounded guidance — remedies stay traditional: mantra, fasting, worship and charity.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="site-section">
+        <div class="site-section-head">
+            <span class="site-eyebrow">A look inside</span>
+            <h2>Designed to be read at a glance</h2>
+        </div>
+        <div class="phone-row">
+            <div class="phone-mock">
+                <div class="phone-notch"></div>
+                <div class="phone-mock-icon">🪔</div>
+                <p class="phone-mock-label">Today's Panchangam</p>
+                <p>Screenshot coming soon</p>
+            </div>
+            <div class="phone-mock">
+                <div class="phone-notch"></div>
+                <div class="phone-mock-icon">🪐</div>
+                <p class="phone-mock-label">Kundli</p>
+                <p>Screenshot coming soon</p>
+            </div>
+            <div class="phone-mock">
+                <div class="phone-notch"></div>
+                <div class="phone-mock-icon">📅</div>
+                <p class="phone-mock-label">Calendar</p>
+                <p>Screenshot coming soon</p>
+            </div>
+            <div class="phone-mock">
+                <div class="phone-notch"></div>
+                <div class="phone-mock-icon">🛕</div>
+                <p class="phone-mock-label">Temples</p>
+                <p>Screenshot coming soon</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="cta-banner" th:if="${!loggedIn}">
+        <h2>Start with a free account today</h2>
+        <p>Sign up in seconds with email or Google — no credit card needed.</p>
+        <a class="btn-accent-lg" th:href="@{/signup}">Create free account</a>
+    </div>
+
+</section>
+</body>
+</html>

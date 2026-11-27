@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{public/fragments/site :: page(title=~{::title}, content=~{::section}, activeNav=${activeNav}, loggedIn=${loggedIn}, isAdmin=${isAdmin})}">
+<head><title>About — Vedic</title></head>
+<body>
+<section>
+
+    <div class="site-section" style="padding-top: 56px;">
+        <div class="site-section-head" style="max-width: 760px;">
+            <span class="site-eyebrow">About Vedic</span>
+            <h2>Tradition, calculated carefully</h2>
+            <p>Vedic was built to put a genuinely accurate Panchangam in everyone's pocket — one that respects
+                both the classical Surya Siddhanta method and modern Drik (Lahiri/Raman) astronomy, and lets you
+                choose which one you trust. It's made by AtomWorks, a small independent team, not a large
+                astrology marketplace.</p>
+        </div>
+    </div>
+
+    <div class="site-section" style="padding-top: 0;">
+        <div class="site-section-head">
+            <span class="site-eyebrow">What we believe</span>
+            <h2>Our values</h2>
+        </div>
+        <div class="value-grid">
+            <div class="value-card">
+                <h3>Accuracy first</h3>
+                <p>Every tithi, nakshatra and muhurtham is checked against the printed calendars people already
+                    trust, not guessed at.</p>
+            </div>
+            <div class="value-card">
+                <h3>Traditional remedies only</h3>
+                <p>When the app suggests a remedy, it's mantra, fasting, worship or charity — never a gemstone
+                    or product to buy.</p>
+            </div>
+            <div class="value-card">
+                <h3>No dark patterns</h3>
+                <p>Premium unlocks extra depth; it never locks away your daily Panchangam or your own data.</p>
+            </div>
+            <div class="value-card">
+                <h3>Built to last</h3>
+                <p>A small, focused app that does a few things precisely, rather than everything shallowly.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="cta-banner" th:if="${!loggedIn}">
+        <h2>See it for yourself</h2>
+        <p>Create a free account and check today's Panchangam in under a minute.</p>
+        <a class="btn-accent-lg" th:href="@{/signup}">Create free account</a>
+    </div>
+
+</section>
+</body>
+</html>

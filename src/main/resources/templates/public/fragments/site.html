@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!-- Split out so admin pages (which have their own sidebar/head) can reuse the same nav + footer without
+     the full standalone <html><head> wrapper that `page` below needs for the public marketing pages. -->
+<th:block th:fragment="header(activeNav, loggedIn, isAdmin)">
+    <header class="site-header">
+        <div class="site-header-inner">
+            <a class="site-logo" th:href="@{/}">
+                <span>Vedic<span class="dot">.</span></span>
+                <span class="nav-mandala" aria-hidden="true"><span class="ring"></span><span class="figure"></span></span>
+            </a>
+            <nav class="site-nav" id="siteNav">
+                <a th:href="@{/}" th:classappend="${activeNav == 'home'} ? ' active'">Home</a>
+                <a th:if="${isAdmin}" th:href="@{/admin/dashboard}">Dashboard</a>
+                <a th:href="@{/download}" th:classappend="${activeNav == 'download'} ? ' active'">Downloads</a>
+                <a th:href="@{/features}" th:classappend="${activeNav == 'features'} ? ' active'">Features</a>
+                <a th:href="@{/about}" th:classappend="${activeNav == 'about'} ? ' active'">About</a>
+                <a th:href="@{/contact}" th:classappend="${activeNav == 'contact'} ? ' active'">Contact</a>
+            </nav>
+            <div class="site-cta">
+                <div class="bell-wrap" th:if="${loggedIn}">
+                    <button class="bell-btn" type="button" id="siteBellBtn" aria-label="Notifications">
+                        🔔<span class="bell-dot" id="siteBellDot" style="display:none"></span>
+                    </button>
+                    <div class="bell-dropdown" id="siteBellDropdown">
+                        <p class="bell-empty" id="siteBellEmpty">No notifications yet.</p>
+                        <div id="siteBellList"></div>
+                        <button class="btn-ghost-sm bell-clear" type="button" id="siteBellClear">Clear all</button>
+                    </div>
+                </div>
+                <div class="profile-wrap">
+                    <button class="profile-btn" type="button" id="siteProfileBtn" aria-label="Account">
+                        <img th:if="${loggedIn}" class="profile-avatar" id="siteProfileAvatar" th:src="@{/profile/image/me}"
+                             alt="" onerror="this.style.display='none'; document.getElementById('siteProfileDefault').style.display='flex';"/>
+                        <span class="profile-avatar profile-avatar-default" id="siteProfileDefault" th:style="${loggedIn} ? 'display:none' : ''">&#128100;</span>
+                    </button>
+                    <div class="profile-dropdown" id="siteProfileDropdown">
+                        <div th:if="${!loggedIn}" class="profile-dropdown-guest">
+                            <a class="btn-ghost-sm" th:href="@{/login}">Sign in</a>
+                            <a class="btn-accent-sm" th:href="@{/signup}">Sign up</a>
+                        </div>
+                        <div th:if="${loggedIn}" class="profile-dropdown-user">
+                            <span class="admin-badge" th:if="${isAdmin}">Logged in Admin</span>
+                            <label class="profile-dropdown-item" for="siteProfileFileInput">Update profile photo</label>
+                            <input type="file" accept="image/*" id="siteProfileFileInput" style="display:none"/>
+                            <a class="profile-dropdown-item" href="#" id="siteSignOut">Sign out</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <button class="site-nav-toggle" type="button" id="siteNavToggle" aria-label="Open menu" aria-expanded="false">&#9776;</button>
+        </div>
+    </header>
+
+    <div class="profile-modal-backdrop" id="profileImageModal">
+        <div class="profile-modal">
+            <h3>Update profile photo</h3>
+            <p class="profile-modal-hint">Drag to reposition, rotate if needed, then save. Max 1 MB.</p>
+            <div class="profile-crop-frame">
+                <canvas id="profileCropCanvas" width="280" height="280"></canvas>
+            </div>
+            <div class="profile-modal-actions">
+                <button type="button" class="btn-ghost-sm" id="profileRotateLeft">&#8634; Rotate left</button>
+                <button type="button" class="btn-ghost-sm" id="profileRotateRight">&#8635; Rotate right</button>
+            </div>
+            <label class="profile-zoom-row">Zoom
+                <input type="range" id="profileZoom" min="1" max="3" step="0.01" value="1"/>
+            </label>
+            <p class="profile-modal-error" id="profileModalError" style="display:none"></p>
+            <div class="profile-modal-actions">
+                <button type="button" class="btn-ghost-sm" id="profileModalCancel">Cancel</button>
+                <button type="button" class="btn-accent-sm" id="profileModalSave">Save photo</button>
+            </div>
+        </div>
+    </div>
+</th:block>
+
+<th:block th:fragment="footer()">
+    <footer class="site-footer">
+        <div class="site-footer-inner">
+            <div class="site-footer-brand">
+                <div class="site-logo">Vedic<span>.</span></div>
+                <p class="site-footer-tag">Daily Panchangam, Kundli, Muhurtham, Festivals and more — rooted in tradition, built for today.</p>
+            </div>
+            <div class="site-footer-links">
+                <span class="site-footer-heading">Explore</span>
+                <a th:href="@{/about}">About</a>
+                <a th:href="@{/features}">Features</a>
+                <a th:href="@{/contact}">Contact</a>
+            </div>
+            <div class="site-footer-links">
+                <span class="site-footer-heading">Account</span>
+                <a th:href="@{/signup}">Create account</a>
+                <a th:href="@{/login}">Sign in</a>
+                <a th:href="@{/forgot-password}">Forgot password</a>
+            </div>
+        </div>
+        <div class="site-footer-bottom">
+            <p>&copy; <span th:text="${T(java.time.Year).now()}">2026</span> Vedic. All rights reserved.</p>
+            <p>Powered by AtomWorks - Khanderayani</p>
+        </div>
+    </footer>
+    <script th:src="@{/js/site.js}"></script>
+</th:block>
+
+<th:block th:fragment="page(title, content, activeNav, loggedIn, isAdmin)">
+    <!DOCTYPE html>
+    <html lang="en">
+    <head>
+        <meta charset="UTF-8"/>
+        <meta name="viewport" content="width=device-width, initial-scale=1"/>
+        <title th:replace="${title}">Vedic</title>
+        <link rel="stylesheet" th:href="@{/css/site.css}"/>
+    </head>
+    <body class="site">
+    <th:block th:insert="~{::header(${activeNav}, ${loggedIn}, ${isAdmin})}"></th:block>
+
+    <main class="site-main" th:insert="${content}"></main>
+
+    <th:block th:insert="~{::footer()}"></th:block>
+
+    <div class="site-modal-backdrop" id="siteLockModal">
+        <div class="site-modal">
+            <button class="site-modal-close" type="button" id="siteLockModalClose" aria-label="Close">&times;</button>
+            <h3>Sign up or log in to access this feature</h3>
+            <p>Create a free account to use this in the Vedic app — it takes less than a minute.</p>
+            <div class="site-modal-actions">
+                <a class="btn-ghost-lg" th:href="@{/login}">Log in</a>
+                <a class="btn-accent-lg" th:href="@{/signup}">Sign up</a>
+            </div>
+        </div>
+    </div>
+    </body>
+    </html>
+</th:block>
+
+</body>
+</html>

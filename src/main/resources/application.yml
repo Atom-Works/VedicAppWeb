@@ -5,19 +5,47 @@ spring:
     cache: false
   flyway:
     locations: classpath:db/migration
+  servlet:
+    multipart:
+      max-file-size: 200MB
+      max-request-size: 200MB
 
 server:
   port: 8080
+  # nginx sits in front in production and sets X-Forwarded-For; without this, every request's
+  # remote address would be nginx's own Docker-internal IP, not the real visitor's.
+  forward-headers-strategy: native
 
 vedic:
   firebase:
     project-id: vedicapp2026
+    # The Firebase Web SDK API key (Project settings → General → Your apps → Web app). This is not secret —
+    # it only names the project; every security check happens on the server with the id token it returns.
+    web-api-key: ${FIREBASE_WEB_API_KEY:AIzaSyAP50197fVFKz_Pv5_Umy1vKXSJwn0HeoI}
+    auth-domain: ${FIREBASE_AUTH_DOMAIN:vedicapp2026.firebaseapp.com}
+    # The registered Web app's id (Project settings → General → Your apps → the "</>" Web app).
+    # The Firebase Auth SDK's Installations API — used internally by several sign-in flows,
+    # including the Google popup — needs this; without it those flows fail with a vague
+    # "auth/internal-error" instead of a clear message.
+    app-id: ${FIREBASE_APP_ID:1:874307184206:web:11c4c6eed56537112c851f}
+    # The "Web client ID" shown under Authentication → Sign-in method → Google → Web SDK
+    # configuration. Used client-side with Google Identity Services to get a Google credential
+    # directly (a real popup, not a cross-domain iframe), avoiding the "auth/internal-error"
+    # that Firebase's own popup/redirect sign-in can hit when authDomain differs from this site.
+    google-web-client-id: ${FIREBASE_GOOGLE_WEB_CLIENT_ID:874307184206-s3qug2ohs4da855vpop4lobfccge7n2o.apps.googleusercontent.com}
     # Path to a Firebase service account JSON key (Firebase console → Project settings → Service accounts
     # → Generate new private key). Needed only for the Purohits/Bookings pages; everything else works without it.
     credentials-path: ${FIREBASE_CREDENTIALS_PATH:}
   admin:
     bootstrap-username: ${ADMIN_BOOTSTRAP_USERNAME:}
     bootstrap-password: ${ADMIN_BOOTSTRAP_PASSWORD:}
+    # Signing in on the public site (Firebase) with this exact email also grants admin access to
+    # /admin/**, in the same session — no separate admin username/password needed for this account.
+    owner-email: ${ADMIN_OWNER_EMAIL:atomworks@gmail.com}
+  releases:
+    path: ${RELEASES_PATH:./releases}
+  profiles:
+    path: ${PROFILES_PATH:./profiles}
   mail:
     # Off by default everywhere except the aws profile below, so a dev/demo run never tries to send real email.
     enabled: false
@@ -52,7 +80,10 @@ spring:
     activate:
       on-profile: dev
   datasource:
-    url: jdbc:h2:mem:vedic;MODE=MySQL;DATABASE_TO_UPPER=FALSE
+    # NON_KEYWORDS=DAY: the page_view table's "day" column is a reserved word to H2 (it doubles as the
+    # DAY() function), though MySQL allows it unquoted — this un-reserves it so the same migration
+    # files work against both, without a workaround migration just for local dev.
+    url: jdbc:h2:mem:vedic;MODE=MySQL;DATABASE_TO_UPPER=FALSE;NON_KEYWORDS=DAY
     driver-class-name: org.h2.Driver
     username: sa
     password: ""

@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{public/fragments/site :: page(title=~{::title}, content=~{::section}, activeNav=${activeNav}, loggedIn=${loggedIn}, isAdmin=${isAdmin})}">
+<head><title>Download Vedic</title></head>
+<body>
+<section>
+    <div class="site-section" style="padding-top: 56px; max-width: 860px; margin: 0 auto;">
+    <h1>Download Vedic</h1>
+    <p class="banner banner-bad" th:if="${blocked}">
+        Your account has been blocked. Contact support if you think this is a mistake.
+    </p>
+    <div th:if="${release != null and !blocked}">
+        <p class="login-sub">The latest build, ready to install.</p>
+        <table class="release-table">
+            <thead>
+            <tr>
+                <th>Sno</th>
+                <th>Release date</th>
+                <th>Apk name</th>
+                <th>Version</th>
+                <th>Size</th>
+                <th>Download</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr>
+                <td>1</td>
+                <td th:text="${#temporals.format(release.uploadedAt, 'd-MMM-yy')}"></td>
+                <td th:text="${release.fileName}"></td>
+                <td th:text="${release.versionName}"></td>
+                <td th:text="${release.sizeLabel}"></td>
+                <td><a class="btn-download-icon" th:href="@{/download/apk}" aria-label="Download APK" title="Download APK">⬇</a></td>
+            </tr>
+            </tbody>
+        </table>
+        <p class="login-foot">
+            Signed with our release key — Android may still show an "unknown source" warning the first
+            time, since this isn't from the Play Store; that's expected, tap "Install anyway".
+        </p>
+    </div>
+    <p th:if="${release == null and !blocked}" class="login-sub">No release has been published yet. Check back soon.</p>
+    </div>
+</section>
+</body>
+</html>

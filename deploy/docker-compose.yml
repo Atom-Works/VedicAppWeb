@@ -38,14 +38,23 @@ services:
       DB_PASSWORD: ${DB_PASSWORD}
       ADMIN_BOOTSTRAP_USERNAME: ${ADMIN_BOOTSTRAP_USERNAME}
       ADMIN_BOOTSTRAP_PASSWORD: ${ADMIN_BOOTSTRAP_PASSWORD}
+      ADMIN_OWNER_EMAIL: ${ADMIN_OWNER_EMAIL:-}
       MAIL_USERNAME: ${MAIL_USERNAME:-}
       MAIL_PASSWORD: ${MAIL_PASSWORD:-}
       MAIL_FROM: ${MAIL_FROM:-}
       FIREBASE_CREDENTIALS_PATH: ${FIREBASE_CREDENTIALS_PATH:-}
+      FIREBASE_WEB_API_KEY: ${FIREBASE_WEB_API_KEY:-}
+      FIREBASE_AUTH_DOMAIN: ${FIREBASE_AUTH_DOMAIN:-}
+      FIREBASE_APP_ID: ${FIREBASE_APP_ID:-}
+      FIREBASE_GOOGLE_WEB_CLIENT_ID: ${FIREBASE_GOOGLE_WEB_CLIENT_ID:-}
+      RELEASES_PATH: /releases
+      PROFILES_PATH: /profiles
       # Caps the JVM heap so it can't balloon and starve MySQL/nginx on this 1GB box.
       JAVA_TOOL_OPTIONS: "-Xmx384m -XX:MaxMetaspaceSize=128m -XX:+UseSerialGC"
     volumes:
       - firebase_creds:/firebase:ro
+      - app_releases:/releases
+      - app_profiles:/profiles
     expose:
       - "8080"
     deploy:
@@ -78,3 +87,5 @@ volumes:
   certbot_www:
   certbot_conf:
   firebase_creds:
+  app_releases:
+  app_profiles:

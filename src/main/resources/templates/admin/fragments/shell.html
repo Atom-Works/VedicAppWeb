@@ -9,9 +9,11 @@
         <meta charset="UTF-8"/>
         <meta name="viewport" content="width=device-width, initial-scale=1"/>
         <title th:replace="${title}">Admin</title>
+        <link rel="stylesheet" th:href="@{/css/site.css}"/>
         <link rel="stylesheet" th:href="@{/css/admin.css}"/>
     </head>
     <body class="admin">
+    <th:block th:insert="~{public/fragments/site :: header('', true, true)}"></th:block>
     <div class="admin-shell">
         <aside class="admin-sidebar">
             <div class="admin-logo">Vedic<span>Admin</span></div>
@@ -19,11 +21,17 @@
                 <a th:href="@{/admin}" th:class="${tab == 'overview'} ? 'active'">
                     <span class="nav-dot"></span>Overview
                 </a>
+                <a th:href="@{/admin/dashboard}" th:class="${tab == 'dashboard'} ? 'active'">
+                    <span class="nav-dot"></span>Dashboard
+                </a>
                 <a th:href="@{/admin/users}" th:class="${tab == 'users'} ? 'active'">
                     <span class="nav-dot"></span>Users
                 </a>
                 <a th:href="@{/admin/messages}" th:class="${tab == 'messages'} ? 'active'">
                     <span class="nav-dot"></span>Messages
+                </a>
+                <a th:href="@{/admin/notification-logs}" th:class="${tab == 'notification-logs'} ? 'active'">
+                    <span class="nav-dot"></span>Notification Logs
                 </a>
                 <a th:href="@{/admin/subscribers}" th:class="${tab == 'subscribers'} ? 'active'">
                     <span class="nav-dot"></span>Subscribers
@@ -34,7 +42,10 @@
                 <a th:href="@{/admin/bookings}" th:class="${tab == 'bookings'} ? 'active'">
                     <span class="nav-dot"></span>Bookings
                 </a>
-                <p class="nav-section">Panchangam</p>
+                <a th:href="@{/admin/releases}" th:class="${tab == 'releases'} ? 'active'">
+                    <span class="nav-dot"></span>App Release
+                </a>
+                <p class="nav-section">Panchang</p>
                 <a th:href="@{/admin/today}" th:class="${tab == 'today'} ? 'active'">
                     <span class="nav-dot"></span>Today
                 </a>
@@ -47,7 +58,6 @@
                 <a th:href="@{/admin/timings}" th:class="${tab == 'timings'} ? 'active'">
                     <span class="nav-dot"></span>Good Times
                 </a>
-                <p class="nav-section">Reference</p>
                 <a th:href="@{/admin/pooja}" th:class="${tab == 'pooja'} ? 'active'">
                     <span class="nav-dot"></span>Pooja guides
                 </a>
@@ -66,6 +76,7 @@
                 <a th:href="@{/admin/vastu}" th:class="${tab == 'vastu'} ? 'active'">
                     <span class="nav-dot"></span>Vastu
                 </a>
+                <p class="nav-section">Legal</p>
                 <a th:href="@{/admin/privacy}" th:class="${tab == 'privacy'} ? 'active'">
                     <span class="nav-dot"></span>Privacy Policy
                 </a>
@@ -73,12 +84,10 @@
                     <span class="nav-dot"></span>Terms of Use
                 </a>
             </nav>
-            <form method="post" th:action="@{/admin/logout}" class="admin-logout">
-                <button type="submit">Sign out</button>
-            </form>
         </aside>
-        <main class="admin-main" th:replace="${content}"></main>
+        <main class="admin-main" th:insert="${content}"></main>
     </div>
+    <th:block th:insert="~{public/fragments/site :: footer()}"></th:block>
     </body>
     </html>
 </th:block>

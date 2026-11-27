@@ -32,16 +32,22 @@
             <td th:text="${@adminFmt.date(u.premiumUntil)}"></td>
             <td>
                 <div class="action-group">
-                    <form th:if="${!u.blocked}" method="post" th:action="@{'/admin/users/' + ${u.uid} + '/block'}">
-                        <input type="text" name="reason" placeholder="Reason" class="input-sm"/>
-                        <button type="submit" class="btn-danger">Block</button>
+                    <form method="post" th:action="@{'/admin/users/' + ${u.uid} + (${u.blocked} ? '/unblock' : '/block')}" class="toggle-row">
+                        <label class="toggle-switch toggle-danger">
+                            <input type="checkbox" th:checked="${u.blocked}" onchange="this.form.submit()"/>
+                            <span class="toggle-slider"></span>
+                        </label>
+                        <span class="toggle-label" th:text="${u.blocked} ? 'Restricted' : 'Active'"></span>
+                        <input th:if="${!u.blocked}" type="text" name="reason" placeholder="Reason" class="input-sm"/>
                     </form>
-                    <form th:if="${u.blocked}" method="post" th:action="@{'/admin/users/' + ${u.uid} + '/unblock'}">
-                        <button type="submit" class="btn-ghost">Unblock</button>
-                    </form>
-                    <form method="post" th:action="@{'/admin/users/' + ${u.uid} + '/premium'}">
-                        <input type="number" name="days" value="30" min="0" class="input-sm" title="Days of premium, 0 = clear"/>
-                        <button type="submit" class="btn-accent">Set premium</button>
+                    <form method="post" th:action="@{'/admin/users/' + ${u.uid} + '/premium'}" class="toggle-row"
+                          th:with="premiumOn=${u.premiumUntil != null and u.premiumUntil > T(java.lang.System).currentTimeMillis()}">
+                        <input type="hidden" name="days" th:value="${premiumOn} ? 0 : 30"/>
+                        <label class="toggle-switch">
+                            <input type="checkbox" th:checked="${premiumOn}" onchange="this.form.submit()"/>
+                            <span class="toggle-slider"></span>
+                        </label>
+                        <span class="toggle-label" th:text="${premiumOn} ? 'Premium' : 'Free'"></span>
                     </form>
                 </div>
             </td>

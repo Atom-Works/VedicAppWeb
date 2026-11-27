@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{admin/fragments/shell :: page(title=~{::title}, content=~{::section})}">
+<head><title>App Release</title></head>
+<body>
+<section>
+    <header class="admin-header">
+        <h1>App Release</h1>
+        <p class="admin-sub">Upload the signed release APK — users sign in at /login and get this exact file from /download.</p>
+    </header>
+
+    <section class="panel" style="margin-bottom: 20px;" th:if="${current != null}">
+        <h2 style="margin:0 0 10px; font-size:1.05em;">Current release</h2>
+        <p class="feature-desc">
+            Version <strong th:text="${current.versionName}"></strong> (build <span th:text="${current.versionCode}"></span>) —
+            <span th:text="${current.fileName}"></span> — <span th:text="${current.sizeLabel}"></span> —
+            uploaded <span th:text="${#temporals.format(current.uploadedAt, 'd MMM yyyy')}"></span>
+        </p>
+    </section>
+    <p class="banner banner-bad" th:if="${current == null}">No release uploaded yet.</p>
+
+    <div class="panel-row">
+        <section class="panel panel-form">
+            <h2 style="margin:0 0 12px; font-size:1.05em;">Upload a new release</h2>
+            <!-- Spring Security's CSRF filter cannot read a token placed in a multipart body (the body is not
+                 parsed early enough), so the token goes in the query string here instead of a hidden field. -->
+            <form class="message-form" method="post" th:action="@{/admin/releases/upload(_csrf=${_csrf.token})}" enctype="multipart/form-data">
+                <label>Version name (e.g. 1.4.0)<input type="text" name="versionName" required="required"/></label>
+                <label>Version code (integer, must increase each time)<input type="number" name="versionCode" required="required"/></label>
+                <label>Signed release APK<input type="file" name="file" accept=".apk" required="required"/></label>
+                <button type="submit" class="btn-accent">Publish</button>
+            </form>
+        </section>
+
+        <section class="panel panel-form" th:if="${current != null}">
+            <h2 style="margin:0 0 12px; font-size:1.05em;">Edit release details manually</h2>
+            <p class="feature-desc">Fix a typo or a size that was never captured — this does not touch the uploaded APK file itself.</p>
+            <form class="message-form" method="post" th:action="@{/admin/releases/edit}">
+                <label>Version name<input type="text" name="versionName" th:value="${current.versionName}" required="required"/></label>
+                <label>Version code<input type="number" name="versionCode" th:value="${current.versionCode}" required="required"/></label>
+                <label>Apk name<input type="text" name="fileName" th:value="${current.fileName}" required="required"/></label>
+                <label>Size (mb)<input type="number" step="0.01" name="fileSizeMb" th:value="${#numbers.formatDecimal(current.fileSize / 1024.0 / 1024.0, 1, 2, 'POINT')}" required="required"/></label>
+                <label>Release date<input type="date" name="releaseDate" th:value="${#temporals.format(current.uploadedAt, 'yyyy-MM-dd')}" required="required"/></label>
+                <button type="submit" class="btn-accent">Save changes</button>
+            </form>
+        </section>
+    </div>
+</section>
+</body>
+</html>

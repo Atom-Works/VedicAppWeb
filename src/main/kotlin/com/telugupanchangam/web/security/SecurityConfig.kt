@@ -18,6 +18,7 @@ import org.springframework.security.oauth2.jwt.JwtDecoder
 import org.springframework.security.oauth2.jwt.JwtValidators
 import org.springframework.security.oauth2.jwt.NimbusJwtDecoder
 import org.springframework.security.web.SecurityFilterChain
+import org.springframework.security.web.authentication.LoginUrlAuthenticationEntryPoint
 import org.springframework.security.web.header.writers.ContentSecurityPolicyHeaderWriter
 
 private const val FIREBASE_KEYS = "https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com"
@@ -70,27 +71,54 @@ class SecurityConfig {
     }
 
     /*
-     * The admin dashboard: a username/password login kept entirely apart from Firebase and from every
-     * normal user. Only someone with a row in `admin_user` (see [com.telugupanchangam.web.admin.AdminBootstrap])
-     * can reach it; the login page itself is the one admin path open to a visitor who is not signed in yet.
+     * The admin dashboard: no login page of its own any more — the only way in is the public site's
+     * Firebase sign-in, which grants ROLE_ADMIN in the same session for the one configured owner email
+     * (see UserSessionController). Anyone else hitting the admin paths without that role is sent to /login.
      */
     @Bean
     @Order(2)
     fun adminSecurity(http: HttpSecurity): SecurityFilterChain {
         http.securityMatcher("/admin/**")
-            .authorizeHttpRequests {
-                it.requestMatchers("/admin/login").permitAll()
-                it.anyRequest().hasRole("ADMIN")
-            }
-            .formLogin { it.loginPage("/admin/login").defaultSuccessUrl("/admin", true).permitAll(true) }
-            .logout { it.logoutUrl("/admin/logout").logoutSuccessUrl("/admin/login") }
+            .authorizeHttpRequests { it.anyRequest().hasRole("ADMIN") }
+            .exceptionHandling { it.authenticationEntryPoint(LoginUrlAuthenticationEntryPoint("/login")) }
             .headers { it.contentSecurityPolicy { csp -> csp.policyDirectives(CSP) } }
+        return http.build()
+    }
+
+    /**
+     * The public user-facing pages: sign in, sign up, forgot password (all open — the Firebase Web SDK does
+     * the actual authentication client-side, then posts the resulting id token to the session login endpoint),
+     * and the APK download pages (require that session). CSRF is off here: the session login endpoint is
+     * verified by a signed Firebase token, not an ambient cookie, and the download pages only read, they never
+     * change state. A relaxed CSP (vs the admin/public chains) is needed so the browser can load the Firebase
+     * SDK from Google's CDN and talk to Google's auth endpoints and popup.
+     */
+    @Bean
+    @Order(3)
+    fun userSecurity(http: HttpSecurity): SecurityFilterChain {
+        http.securityMatcher("/login", "/signup", "/forgot-password", "/session/**", "/download/**", "/notifications/**", "/profile/**")
+            .authorizeHttpRequests {
+                it.requestMatchers("/login", "/signup", "/forgot-password", "/session/**").permitAll()
+                it.anyRequest().hasRole("USER")
+            }
+            .exceptionHandling { it.authenticationEntryPoint(LoginUrlAuthenticationEntryPoint("/login")) }
+            .csrf { it.disable() }
+            .headers {
+                it.contentSecurityPolicy { csp ->
+                    csp.policyDirectives(
+                        "default-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'; " +
+                            "script-src 'self' 'unsafe-inline' https://www.gstatic.com https://accounts.google.com; " +
+                            "connect-src 'self' https://www.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firebaseinstallations.googleapis.com https://oauth2.googleapis.com; " +
+                            "frame-src https://accounts.google.com https://vedicapp2026.firebaseapp.com"
+                    )
+                }
+            }
         return http.build()
     }
 
     /** The public web pages (panchangam, calendar, settings): open to everyone. Their forms keep CSRF protection. */
     @Bean
-    @Order(3)
+    @Order(4)
     fun pageSecurity(http: HttpSecurity): SecurityFilterChain {
         http.authorizeHttpRequests { it.anyRequest().permitAll() }
             .headers { it.contentSecurityPolicy { csp -> csp.policyDirectives(CSP) } }

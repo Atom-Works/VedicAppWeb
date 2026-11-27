@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{admin/fragments/shell :: page(title=~{::title}, content=~{::section})}">
+<head><title>Notification Logs · Vedic Admin</title></head>
+<body>
+<section>
+    <header class="admin-header">
+        <h1>Notification Logs</h1>
+        <p class="admin-sub">Every message ever sent from Messages — kept here even after a user clears it from their own bell. Deleting here is permanent and removes it from everyone's bell too.</p>
+    </header>
+
+    <section class="panel">
+        <ul class="message-list">
+            <li th:each="m : ${history}">
+                <p class="message-subject" th:text="${m.subject}"></p>
+                <p class="message-body" th:text="${m.body}"></p>
+                <p class="message-meta" th:text="${m.target} + ' · ' + ${m.sentCount} + ' sent' + (${m.failedCount > 0} ? ', ' + ${m.failedCount} + ' failed' : '') + ' · ' + ${@adminFmt.dateTime(m.sentAt)}"></p>
+                <form method="post" th:action="@{'/admin/notification-logs/' + ${m.id} + '/delete'}" onsubmit="return confirm('Permanently delete this message? This removes it from every user\'s bell too.');">
+                    <button type="submit" class="btn-danger">Delete permanently</button>
+                </form>
+            </li>
+            <li th:if="${history.isEmpty()}" class="empty">No messages sent yet.</li>
+        </ul>
+    </section>
+</section>
+</body>
+</html>

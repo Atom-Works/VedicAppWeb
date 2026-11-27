@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{public/fragments/shell :: page(title=~{::title}, content=~{::section})}">
+<head><title>Sign in</title></head>
+<body>
+<section class="login-card auth-card-apple">
+    <div class="auth-tabs">
+        <button type="button" class="auth-tab" data-tab="login" th:classappend="${activeTab == 'login'} ? ' active'">Sign In</button>
+        <button type="button" class="auth-tab" data-tab="signup" th:classappend="${activeTab == 'signup'} ? ' active'">Sign Up</button>
+    </div>
+
+    <div class="auth-panel" data-panel="login" th:classappend="${activeTab == 'login'} ? ' active'">
+        <h1>Welcome back</h1>
+        <p class="login-sub">Sign in to download the app and manage your account</p>
+        <p class="admin-error" id="loginError" style="display:none"></p>
+        <label><span class="sr-only">Email</span><input type="email" id="loginEmail" placeholder="Email or phone number" required="required" autocomplete="email"/></label>
+        <label><span class="sr-only">Password</span><input type="password" id="loginPassword" placeholder="Password" required="required" autocomplete="current-password"/></label>
+        <div style="text-align:right"><a th:href="@{/forgot-password}">Forgotten your password?</a></div>
+        <button type="button" class="btn-primary" id="loginSubmit">Sign in</button>
+        <div class="auth-divider"><span>or</span></div>
+        <button type="button" class="btn-google" id="loginGoogleBtn">
+            <svg width="20" height="20" viewBox="0 0 48 48"><path fill="#4285F4" d="M45.12,24.5c0,-1.56 -0.14,-3.06 -0.4,-4.5H24v8.51h11.84c-0.51,2.75 -2.06,5.08 -4.39,6.64v5.52h7.11c4.16,-3.83 6.56,-9.47 6.56,-16.17Z"/><path fill="#34A853" d="M24,46c5.94,0 10.92,-1.97 14.56,-5.33l-7.11,-5.52c-1.97,1.32 -4.49,2.1 -7.45,2.1 -5.73,0 -10.58,-3.87 -12.31,-9.07H4.34v5.7C7.96,41.07 15.4,46 24,46Z"/><path fill="#FBBC05" d="M11.69,28.18c-0.44,-1.32 -0.69,-2.73 -0.69,-4.18s0.25,-2.86 0.69,-4.18v-5.7H4.34C2.85,17.09 2,20.45 2,24s0.85,6.91 2.34,9.88l7.35,-5.7Z"/><path fill="#EA4335" d="M24,10.75c3.23,0 6.13,1.11 8.41,3.29l6.31,-6.31C34.91,4.18 29.93,2 24,2 15.4,2 7.96,6.93 4.34,14.12l7.35,5.7c1.73,-5.2 6.58,-9.07 12.31,-9.07Z"/></svg>
+            Sign in with Google
+        </button>
+    </div>
+
+    <div class="auth-panel" data-panel="signup" th:classappend="${activeTab == 'signup'} ? ' active'">
+        <h1>Create your account</h1>
+        <p class="login-sub">Sign up to download the app and manage your account</p>
+        <p class="admin-error" id="signupError" style="display:none"></p>
+        <label><span class="sr-only">Email</span><input type="email" id="signupEmail" placeholder="name@example.com" required="required" autocomplete="email"/></label>
+        <label><span class="sr-only">Password</span><input type="password" id="signupPassword" placeholder="Password" required="required" autocomplete="new-password"/></label>
+        <label><span class="sr-only">Confirm password</span><input type="password" id="signupConfirm" placeholder="Confirm Password" required="required" autocomplete="new-password"/></label>
+        <button type="button" class="btn-primary" id="signupSubmit">Create account</button>
+        <div class="auth-divider"><span>or</span></div>
+        <button type="button" class="btn-google" id="signupGoogleBtn">
+            <svg width="20" height="20" viewBox="0 0 48 48"><path fill="#4285F4" d="M45.12,24.5c0,-1.56 -0.14,-3.06 -0.4,-4.5H24v8.51h11.84c-0.51,2.75 -2.06,5.08 -4.39,6.64v5.52h7.11c4.16,-3.83 6.56,-9.47 6.56,-16.17Z"/><path fill="#34A853" d="M24,46c5.94,0 10.92,-1.97 14.56,-5.33l-7.11,-5.52c-1.97,1.32 -4.49,2.1 -7.45,2.1 -5.73,0 -10.58,-3.87 -12.31,-9.07H4.34v5.7C7.96,41.07 15.4,46 24,46Z"/><path fill="#FBBC05" d="M11.69,28.18c-0.44,-1.32 -0.69,-2.73 -0.69,-4.18s0.25,-2.86 0.69,-4.18v-5.7H4.34C2.85,17.09 2,20.45 2,24s0.85,6.91 2.34,9.88l7.35,-5.7Z"/><path fill="#EA4335" d="M24,10.75c3.23,0 6.13,1.11 8.41,3.29l6.31,-6.31C34.91,4.18 29.93,2 24,2 15.4,2 7.96,6.93 4.34,14.12l7.35,5.7c1.73,-5.2 6.58,-9.07 12.31,-9.07Z"/></svg>
+            Sign up with Google
+        </button>
+    </div>
+
+    <script src="https://accounts.google.com/gsi/client" async="async" defer="defer"></script>
+    <script>
+    // Plain script, not a module: this must keep working even if the Firebase SDK below
+    // fails to load, so switching tabs never depends on Google's CDN being reachable.
+    document.querySelectorAll('.auth-tab').forEach((tab) => {
+        tab.addEventListener('click', () => {
+            const name = tab.dataset.tab;
+            document.querySelectorAll('.auth-tab').forEach((t) => t.classList.toggle('active', t === tab));
+            document.querySelectorAll('.auth-panel').forEach((p) => p.classList.toggle('active', p.dataset.panel === name));
+            history.pushState({}, '', name === 'login' ? '/login' : '/signup');
+        });
+    });
+</script>
+<script type="module" th:inline="javascript">
+    // A dynamic import inside a try/catch, instead of a static import at the top of the
+    // module: if the Firebase SDK fails to load (network issue, CSP, ad blocker), this shows
+    // a real error on both panels instead of leaving the Google/email buttons silently dead.
+    function showError(el, message) { el.textContent = message; el.style.display = "block"; }
+    // Shows everything Firebase gave us, right on the page — no DevTools needed to read it.
+    function dumpError(el, label, e) {
+        console.error(label, e);
+        let details;
+        try { details = JSON.stringify(e, Object.getOwnPropertyNames(e)); } catch (jsonErr) { details = String(e); }
+        showError(el, label + ": " + (e && e.code ? e.code : "") + " " + (e && e.message ? e.message : "") + " | raw: " + details);
+    }
+    const loginError = document.getElementById("loginError");
+    const signupError = document.getElementById("signupError");
+
+    const GOOGLE_WEB_CLIENT_ID = /*[[${googleWebClientId}]]*/ "";
+
+    (async () => {
+        let auth, signInWithEmailAndPassword, createUserWithEmailAndPassword, GoogleAuthProvider, signInWithCredential;
+        try {
+            const appModule = await import("https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js");
+            const authModule = await import("https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js");
+            ({ signInWithEmailAndPassword, createUserWithEmailAndPassword, GoogleAuthProvider, signInWithCredential } = authModule);
+            const app = appModule.initializeApp({
+                apiKey: /*[[${webApiKey}]]*/ "", authDomain: /*[[${authDomain}]]*/ "", projectId: /*[[${projectId}]]*/ "", appId: /*[[${appId}]]*/ ""
+            });
+            auth = authModule.getAuth(app);
+        } catch (e) {
+            console.error("Firebase failed to load:", e);
+            showError(loginError, "Sign-in is temporarily unavailable. Please refresh the page or try again later.");
+            showError(signupError, "Sign-up is temporarily unavailable. Please refresh the page or try again later.");
+            return;
+        }
+
+        async function finishSignIn(userCredential, errorEl, btn) {
+            const idToken = await userCredential.user.getIdToken();
+            const res = await fetch("/session/login", {
+                method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ idToken })
+            });
+            if (res.ok) {
+                if (btn) { btn.classList.remove("btn-loading"); btn.classList.add("btn-success"); }
+                window.location.href = "/";
+            } else {
+                if (btn) { btn.classList.remove("btn-loading"); }
+                showError(errorEl, "Could not sign you in. Please try again.");
+            }
+        }
+
+        // Firebase's own signInWithPopup/signInWithRedirect need to sync auth state between
+        // this site (vedicapp.co.in) and Firebase's authDomain (a different domain,
+        // vedicapp2026.firebaseapp.com) via a hidden cross-domain iframe — which modern
+        // browsers' third-party storage restrictions can silently break, showing up as
+        // "auth/internal-error" either way. Google Identity Services avoids that: it opens a
+        // real separate popup window straight to Google (not a cross-domain iframe), hands
+        // back a credential directly, and we feed that credential to Firebase ourselves.
+        function startGoogleSignIn(errorEl) {
+            if (!window.google || !google.accounts || !google.accounts.oauth2) {
+                showError(errorEl, "Google sign-in library failed to load. Please refresh and try again.");
+                return;
+            }
+            const client = google.accounts.oauth2.initTokenClient({
+                client_id: GOOGLE_WEB_CLIENT_ID,
+                scope: "openid email profile",
+                callback: async (tokenResponse) => {
+                    if (!tokenResponse || tokenResponse.error) { dumpError(errorEl, "Google sign-in failed", tokenResponse || {}); return; }
+                    try {
+                        const credential = GoogleAuthProvider.credential(null, tokenResponse.access_token);
+                        await finishSignIn(await signInWithCredential(auth, credential), errorEl);
+                    } catch (e) {
+                        dumpError(errorEl, "Google sign-in failed", e);
+                    }
+                }
+            });
+            client.requestAccessToken();
+        }
+
+        document.getElementById("loginSubmit").addEventListener("click", async (e) => {
+            const btn = e.currentTarget;
+            const email = document.getElementById("loginEmail").value.trim();
+            const password = document.getElementById("loginPassword").value;
+            if (!email) { showError(loginError, "Please enter your email address."); return; }
+            if (!password) { showError(loginError, "Please enter your password."); return; }
+            btn.classList.add("btn-loading");
+            try { await finishSignIn(await signInWithEmailAndPassword(auth, email, password), loginError, btn); }
+            catch (err) { btn.classList.remove("btn-loading"); dumpError(loginError, "Email sign-in failed", err); }
+        });
+        document.getElementById("loginGoogleBtn").addEventListener("click", () => startGoogleSignIn(loginError));
+
+        document.getElementById("signupSubmit").addEventListener("click", async (e) => {
+            const btn = e.currentTarget;
+            const email = document.getElementById("signupEmail").value.trim();
+            const password = document.getElementById("signupPassword").value;
+            const confirm = document.getElementById("signupConfirm").value;
+            if (!email) { showError(signupError, "Please enter your email address."); return; }
+            if (password.length < 8) { showError(signupError, "Password must be at least 8 characters."); return; }
+            if (password !== confirm) { showError(signupError, "Passwords do not match."); return; }
+            btn.classList.add("btn-loading");
+            try { await finishSignIn(await createUserWithEmailAndPassword(auth, email, password), signupError, btn); }
+            catch (err) { btn.classList.remove("btn-loading"); dumpError(signupError, "Email sign-up failed", err); }
+        });
+        document.getElementById("signupGoogleBtn").addEventListener("click", () => startGoogleSignIn(signupError));
+    })();
+    </script>
+</section>
+</body>
+</html>

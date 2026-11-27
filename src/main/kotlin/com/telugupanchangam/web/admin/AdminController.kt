@@ -52,16 +52,6 @@ class AdminController(
 
     private fun today(): LocalDate = LocalDate.now(place.zone)
 
-    /** There is no public site any more: visiting the root sends straight to the dashboard (or its login). */
-    @GetMapping("/")
-    fun root(): String = "redirect:/admin"
-
-    @GetMapping("/admin/login")
-    fun loginPage(@RequestParam(required = false) error: String?, model: Model): String {
-        model.addAttribute("failed", error != null)
-        return "admin/login"
-    }
-
     @GetMapping("/admin")
     fun overview(model: Model): String {
         val users = accounts.list(null)
@@ -124,6 +114,19 @@ class AdminController(
         result.onSuccess { model.addAttribute("result", it) }
         result.onFailure { model.addAttribute("error", it.message) }
         return "admin/messages"
+    }
+
+    @GetMapping("/admin/notification-logs")
+    fun notificationLogs(model: Model): String {
+        model.addAttribute("tab", "notification-logs")
+        model.addAttribute("history", messages.history(200))
+        return "admin/notification-logs"
+    }
+
+    @PostMapping("/admin/notification-logs/{id}/delete")
+    fun deleteNotificationLog(@PathVariable id: Long): String {
+        messages.delete(id)
+        return "redirect:/admin/notification-logs"
     }
 
     @GetMapping("/admin/subscribers")

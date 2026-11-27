@@ -8,7 +8,8 @@ import java.time.Clock
 
 data class AppUser(
     val uid: String, val email: String?, val createdAt: Long, val lastSeenAt: Long,
-    val blocked: Boolean, val blockReason: String?, val premiumUntil: Long?
+    val blocked: Boolean, val blockReason: String?, val premiumUntil: Long?, val lastNotificationSeen: Long,
+    val lastNotificationCleared: Long
 )
 
 /** What the signed-in app/website checks before letting the user do anything: can they use their account, and are they premium. */
@@ -68,11 +69,29 @@ class AccountService(private val db: JdbcClient) {
         db.sql("UPDATE app_user SET premium_until = :until WHERE uid = :uid").param("until", untilEpochMillis).param("uid", uid).update()
     }
 
+    /** The website bell: everything with a higher admin_message id than this is still unread for [uid]. */
+    @Transactional
+    fun markNotificationsSeen(uid: String, upToMessageId: Long) {
+        db.sql("UPDATE app_user SET last_notification_seen = :id WHERE uid = :uid AND last_notification_seen < :id")
+            .param("id", upToMessageId).param("uid", uid).update()
+    }
+
+    /** The bell's "Clear all": everything with this id or lower stops showing in [uid]'s bell, though it
+     *  stays in admin_message for the admin's Notification Logs page. Also marks it seen, since a cleared
+     *  message is by definition no longer unread. */
+    @Transactional
+    fun clearNotifications(uid: String, upToMessageId: Long) {
+        db.sql(
+            """UPDATE app_user SET last_notification_cleared = :id, last_notification_seen = :id
+               WHERE uid = :uid AND last_notification_cleared < :id"""
+        ).param("id", upToMessageId).param("uid", uid).update()
+    }
+
     private fun statusOf(u: AppUser) = AccountStatus(u.blocked, u.blockReason, u.premiumUntil?.let { it > clock.millis() } ?: false, u.premiumUntil)
 
     private fun map(rs: ResultSet) = AppUser(
         rs.getString("uid"), rs.getString("email"), rs.getLong("created_at"), rs.getLong("last_seen_at"),
         rs.getBoolean("blocked"), rs.getString("block_reason"),
-        rs.getObject("premium_until") as Long?
+        rs.getObject("premium_until") as Long?, rs.getLong("last_notification_seen"), rs.getLong("last_notification_cleared")
     )
 }
