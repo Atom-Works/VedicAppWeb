@@ -56,12 +56,24 @@
     // module: if the Firebase SDK fails to load (network issue, CSP, ad blocker), this shows
     // a real error on both panels instead of leaving the Google/email buttons silently dead.
     function showError(el, message) { el.textContent = message; el.style.display = "block"; }
-    // Shows everything Firebase gave us, right on the page — no DevTools needed to read it.
+    // What the person can do about each Firebase error. An unknown one shows its code, so it can be reported;
+    // the full error goes to the browser console.
+    const AUTH_MESSAGES = {
+        "auth/email-already-in-use": "An account with this email already exists. Open the Sign In tab. If you used Google before, tap “Sign in with Google”, or use “Forgotten your password?” to set a password.",
+        "auth/invalid-email": "Please enter a valid email address.",
+        "auth/weak-password": "Please choose a stronger password.",
+        "auth/password-does-not-meet-requirements": "This password does not meet the rules. Use capital and small letters, a number and a symbol.",
+        "auth/invalid-credential": "Wrong email or password.",
+        "auth/wrong-password": "Wrong email or password.",
+        "auth/user-not-found": "Wrong email or password.",
+        "auth/too-many-requests": "Too many tries. Please wait a few minutes and try again.",
+        "auth/network-request-failed": "No connection. Check your internet and try again.",
+        "auth/operation-not-allowed": "Email and password sign-up is turned off right now. Please use Google sign-in."
+    };
     function dumpError(el, label, e) {
         console.error(label, e);
-        let details;
-        try { details = JSON.stringify(e, Object.getOwnPropertyNames(e)); } catch (jsonErr) { details = String(e); }
-        showError(el, label + ": " + (e && e.code ? e.code : "") + " " + (e && e.message ? e.message : "") + " | raw: " + details);
+        const code = e && (e.code || e.error || e.type) || "unknown error";
+        showError(el, AUTH_MESSAGES[code] || label + " (" + code + "). Please try again.");
     }
     const loginError = document.getElementById("loginError");
     const signupError = document.getElementById("signupError");
