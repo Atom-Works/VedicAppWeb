@@ -125,6 +125,21 @@
                 <button type="submit" class="btn-accent">Send to all users</button>
             </form>
         </div>
+        <div class="panel panel-form" id="server">
+            <div class="panel-head"><h2>Server space</h2></div>
+            <p class="feature-desc"><strong th:text="${server.usedPercent} + '% full'"></strong> —
+                <span th:text="${server.freeGb} + ' GB free'"></span></p>
+            <div class="progress-track"><div class="progress-fill" th:style="'width:' + ${server.usedPercent} + '%'"></div></div>
+            <p class="feature-desc">Removes leftover build files and old backups (the newest backup is kept).
+                The database, uploaded APK and photos are not touched.</p>
+            <p class="banner banner-good" th:if="${server.pending}">Cleaning will start within a minute. Refresh this page to see the result.</p>
+            <p class="feature-desc" th:if="${!server.pending and server.lastCleanedAt != null}"
+               th:text="'Last cleaned ' + ${@adminFmt.dateTime(server.lastCleanedAt)} + ' · ' + ${server.lastResult}"></p>
+            <form method="post" th:action="@{/admin/dashboard/clean}" class="message-form"
+                  onsubmit="return confirm('Clean server junk now?');">
+                <button type="submit" class="btn-accent" th:disabled="${server.pending}">Clean server junk</button>
+            </form>
+        </div>
     </div>
 
     <div class="admin-section-divider"><h2>Account overview</h2></div>

@@ -1,0 +1,2 @@
+# Runs on the Linux server, so it must keep Unix line endings.
+*.sh text eol=lf

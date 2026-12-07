@@ -15,8 +15,15 @@ class DashboardController(
     private val pageViews: PageViewService,
     private val accounts: AccountService,
     private val messages: MessageService,
-    private val downloadLogs: DownloadLogService
+    private val downloadLogs: DownloadLogService,
+    private val cleanup: ServerCleanupService
 ) {
+    @PostMapping("/admin/dashboard/clean")
+    fun clean(): String {
+        cleanup.request()
+        return "redirect:/admin/dashboard#server"
+    }
+
     @GetMapping("/admin/dashboard")
     fun page(model: Model): String {
         model.addAttribute("tab", "dashboard")
@@ -41,6 +48,7 @@ class DashboardController(
         val downloadsByVersion = downloadLogs.perVersion()
         model.addAttribute("downloadsByVersion", downloadsByVersion)
         model.addAttribute("maxVersionDownloads", downloadsByVersion.maxOfOrNull { it.downloads } ?: 1)
+        model.addAttribute("server", cleanup.status())
         return "admin/dashboard"
     }
 
