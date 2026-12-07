@@ -52,6 +52,8 @@ dependencies {
     implementation("org.jetbrains.kotlin:kotlin-reflect")
     implementation("tools.jackson.module:jackson-module-kotlin")
     implementation("org.commonmark:commonmark:0.33.0")
+    // Draws the "scan to download" QR code from the published release.
+    implementation("com.google.zxing:core:3.5.3")
     // Purohit directory/booking: the same Firestore project the Android app writes to, so this dashboard
     // sees exactly what the app does. See FirestoreConfig for how the service account is supplied.
     implementation("com.google.firebase:firebase-admin:9.12.0")

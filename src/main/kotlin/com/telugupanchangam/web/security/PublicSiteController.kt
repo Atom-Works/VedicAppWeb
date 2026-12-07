@@ -8,7 +8,7 @@ import org.springframework.web.bind.annotation.GetMapping
 
 /** The traditional marketing site (home, about, features, contact) that sits in front of sign-in/download. */
 @Controller
-class PublicSiteController {
+class PublicSiteController(private val releases: com.telugupanchangam.web.release.ReleaseService) {
     // Spring Security always has an Authentication, even for a visitor who never signed in: an
     // AnonymousAuthenticationToken whose principal is the string "anonymousUser". A real signed-in
     // user's token is a plain UsernamePasswordAuthenticationToken (see UserSessionController), so the
@@ -22,6 +22,7 @@ class PublicSiteController {
     @GetMapping("/")
     fun home(authentication: Authentication?, model: Model): String {
         model.addAttribute("activeNav", "home")
+        model.addAttribute("release", releases.current())
         model.withLoginState(authentication)
         return "public/home"
     }

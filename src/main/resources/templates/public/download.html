@@ -32,6 +32,13 @@
             </tr>
             </tbody>
         </table>
+        <div class="qr-card">
+            <img th:src="@{/app-qr.svg(v=${release.uploadedAt.epochSecond})}" alt="QR code to download the Vedic app"/>
+            <div>
+                <strong>Download on your phone</strong>
+                <span>Scan this with your phone camera.</span>
+            </div>
+        </div>
         <p class="login-foot">
             Signed with our release key — Android may still show an "unknown source" warning the first
             time, since this isn't from the Play Store; that's expected, tap "Install anyway".

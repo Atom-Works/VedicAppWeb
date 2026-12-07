@@ -107,7 +107,12 @@ class SecurityConfig {
                 it.requestMatchers("/login", "/signup", "/forgot-password", "/session/**").permitAll()
                 it.anyRequest().hasRole("USER")
             }
-            .exceptionHandling { it.authenticationEntryPoint(LoginUrlAuthenticationEntryPoint("/login")) }
+            // Someone who scanned the download QR code comes back to the download page after signing in.
+            .exceptionHandling {
+                it.authenticationEntryPoint { request, response, _ ->
+                    response.sendRedirect(if (request.requestURI == "/download") "/login?next=download" else "/login")
+                }
+            }
             .csrf { it.disable() }
             .headers {
                 it.contentSecurityPolicy { csp ->

@@ -77,6 +77,8 @@
     }
     const loginError = document.getElementById("loginError");
     const signupError = document.getElementById("signupError");
+    // Read now: switching between Sign In and Sign Up rewrites the address. Only this one fixed target is allowed.
+    const AFTER_SIGN_IN = new URLSearchParams(window.location.search).get("next") === "download" ? "/download" : "/";
 
     const GOOGLE_WEB_CLIENT_ID = /*[[${googleWebClientId}]]*/ "";
 
@@ -104,7 +106,7 @@
             });
             if (res.ok) {
                 if (btn) { btn.classList.remove("btn-loading"); btn.classList.add("btn-success"); }
-                window.location.href = "/";
+                window.location.href = AFTER_SIGN_IN;
             } else {
                 if (btn) { btn.classList.remove("btn-loading"); }
                 showError(errorEl, "Could not sign you in. Please try again.");
