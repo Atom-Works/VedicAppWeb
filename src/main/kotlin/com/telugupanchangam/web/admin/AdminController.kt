@@ -112,7 +112,7 @@ class AdminController(
     fun messagesPage(model: Model): String {
         model.addAttribute("tab", "messages")
         model.addAttribute("history", messages.history(200))
-        model.addAttribute("users", accounts.list(null))
+        addRecipients(model)
         return "admin/messages"
     }
 
@@ -125,24 +125,31 @@ class AdminController(
         val result = runCatching { messages.send(subject, body, target, targetUid) }
         model.addAttribute("tab", "messages")
         model.addAttribute("history", messages.history(200))
-        model.addAttribute("users", accounts.list(null))
+        addRecipients(model)
         result.onSuccess { model.addAttribute("result", it) }
         result.onFailure { model.addAttribute("error", it.message) }
         return "admin/messages"
     }
 
+    /** The people who can be picked as "One user", and their emails for naming them in the log. */
+    private fun addRecipients(model: Model) {
+        val users = accounts.list(null)
+        model.addAttribute("users", users)
+        model.addAttribute("emails", users.associate { it.uid to (it.email ?: it.uid) })
+    }
+
     /** The "InApp Notification" tab: bell and phone push only, no email. */
     @PostMapping("/admin/messages/inapp")
     fun sendInApp(
-        @RequestParam subject: String, @RequestParam body: String,
+        @RequestParam body: String,
         @RequestParam target: MessageTarget, @RequestParam(required = false) targetUid: String?,
         @AuthenticationPrincipal principal: Any?, model: Model
     ): String {
-        val result = runCatching { messages.sendInApp(subject.trim(), body.trim(), target, targetUid, principal as? String) }
+        val result = runCatching { messages.sendInApp(APP_NAME, body.trim(), target, targetUid, principal as? String) }
         model.addAttribute("tab", "messages")
         model.addAttribute("activeTab", "inapp")
         model.addAttribute("history", messages.history(200))
-        model.addAttribute("users", accounts.list(null))
+        addRecipients(model)
         result.onSuccess { model.addAttribute("inAppPushed", it) }
         result.onFailure { model.addAttribute("error", it.message) }
         return "admin/messages"

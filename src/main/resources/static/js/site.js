@@ -34,7 +34,7 @@ if (bellBtn) {
                 var item = document.createElement('div');
                 item.className = 'bell-item' + (n.unread ? ' unread' : '');
                 var when = new Date(n.sentAt).toLocaleString();
-                item.innerHTML = '<h4>' + escapeHtml(n.subject) + '</h4><p>' + escapeHtml(n.body) + '</p><time>' + escapeHtml(when) + '</time>';
+                item.innerHTML = '<p><strong>VedicApp :</strong> ' + escapeHtml(n.body) + '</p><time>' + escapeHtml(when) + '</time>';
                 bellList.appendChild(item);
             });
         }).catch(function () {});

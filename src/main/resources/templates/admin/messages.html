@@ -22,10 +22,11 @@
         </div>
 
         <div class="admin-tab-panel" th:classappend="${activeTab == 'inapp'} ? 'active'" data-panel="inapp">
-            <p class="admin-sub">Shows in the bell icon for website and Android users, and pops up on their phones. No email is sent. Users see it after they sign in. A group message does not show in your own bell.</p>
+            <p class="admin-sub">Shows as "VedicApp : your message" in the bell icon for website and Android users, and pops up on their phones. No email is sent. Users see it after they sign in. A group message does not show in your own bell.</p>
             <form method="post" th:action="@{/admin/messages/inapp}" class="message-form">
                 <label>Send to
-                    <select name="target" id="inAppTarget">
+                    <select name="target" id="inAppTarget" required="required">
+                        <option value="" selected="selected" disabled="disabled">Choose who gets it…</option>
                         <option value="ALL">Everyone</option>
                         <option value="PREMIUM">Premium users</option>
                         <option value="FREE">Free users</option>
@@ -34,10 +35,10 @@
                 </label>
                 <label id="inAppUserRow" style="display:none">One user
                     <select name="targetUid">
+                        <option value="">Choose a person…</option>
                         <option th:each="u : ${users}" th:value="${u.uid}" th:text="${u.email ?: u.uid}"></option>
                     </select>
                 </label>
-                <label>Title<input type="text" name="subject" maxlength="100" required="required"/></label>
                 <label>Message<textarea name="body" rows="4" maxlength="500" required="required"></textarea></label>
                 <button type="submit" class="btn-accent">Send to bell</button>
             </form>
@@ -46,7 +47,8 @@
         <div class="admin-tab-panel" th:classappend="${activeTab != 'inapp'} ? 'active'" data-panel="compose">
             <form method="post" th:action="@{/admin/messages}" class="message-form">
                 <label>Send to
-                    <select name="target" id="target">
+                    <select name="target" id="target" required="required">
+                        <option value="" selected="selected" disabled="disabled">Choose who gets it…</option>
                         <option value="ALL">Everyone</option>
                         <option value="PREMIUM">Premium users</option>
                         <option value="FREE">Free users</option>
@@ -55,6 +57,7 @@
                 </label>
                 <label id="one-user-row" style="display:none">One user
                     <select name="targetUid">
+                        <option value="">Choose a person…</option>
                         <option th:each="u : ${users}" th:value="${u.uid}" th:text="${u.email ?: u.uid}"></option>
                     </select>
                 </label>
@@ -74,8 +77,8 @@
                 <ul class="message-list message-list-compact">
                     <li th:each="m : ${history}" class="message-row">
                         <input type="checkbox" name="ids" th:value="${m.id}" class="logs-checkbox"/>
-                        <span class="message-subject" th:text="${m.subject}"></span>
-                        <span class="message-meta" th:text="${m.target} + ' · ' + ${m.sentCount} + ' sent' + (${m.failedCount > 0} ? ', ' + ${m.failedCount} + ' failed' : '') + ' · ' + ${@adminFmt.dateTime(m.sentAt)}"></span>
+                        <span class="message-subject" th:text="${m.subject == 'VedicApp' ? 'VedicApp : ' + #strings.abbreviate(m.body, 80) : m.subject}"></span>
+                        <span class="message-meta" th:text="${m.target.name() == 'ONE' ? 'Only ' + (emails[m.targetUid] ?: m.targetUid) : m.target.name()} + ' · ' + ${m.sentCount} + ' sent' + (${m.failedCount > 0} ? ', ' + ${m.failedCount} + ' failed' : '') + ' · ' + ${@adminFmt.dateTime(m.sentAt)}"></span>
                         <button type="button" class="btn-ghost-sm logs-clear-one" th:attr="data-id=${m.id}">Clear</button>
                     </li>
                     <li th:if="${history.isEmpty()}" class="empty">No messages sent yet.</li>
@@ -92,11 +95,24 @@
                 document.querySelectorAll('.admin-tab-panel').forEach(function (p) { p.classList.toggle('active', p.dataset.panel === name); });
             });
         });
-        document.getElementById('target').addEventListener('change', function (e) {
-            document.getElementById('one-user-row').style.display = e.target.value === 'ONE' ? 'block' : 'none';
-        });
-        document.getElementById('inAppTarget').addEventListener('change', function (e) {
-            document.getElementById('inAppUserRow').style.display = e.target.value === 'ONE' ? 'block' : 'none';
+        // Both send forms: show the person picker only for "One user", and name who will get it before sending.
+        document.querySelectorAll('form.message-form').forEach(function (form) {
+            var target = form.querySelector('select[name="target"]');
+            var person = form.querySelector('select[name="targetUid"]');
+            function sync() {
+                var one = target.value === 'ONE';
+                person.closest('label').style.display = one ? 'flex' : 'none';
+                person.required = one;
+            }
+            target.addEventListener('change', sync);
+            window.addEventListener('pageshow', sync); // the browser may restore an earlier choice on Back
+            sync();
+            form.addEventListener('submit', function (e) {
+                var who = target.value === 'ONE'
+                    ? 'ONLY ' + person.options[person.selectedIndex].text
+                    : target.options[target.selectedIndex].text.toUpperCase();
+                if (!confirm('Send this message to ' + who + '?')) e.preventDefault();
+            });
         });
         document.getElementById('logsSelectAll').addEventListener('change', function (e) {
             document.querySelectorAll('.logs-checkbox').forEach(function (cb) { cb.checked = e.target.checked; });

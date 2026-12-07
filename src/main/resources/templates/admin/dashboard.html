@@ -121,7 +121,6 @@
             <p class="banner banner-good" th:if="${param.notified != null and param.notified[0] == 'true'}">Notification sent.</p>
             <p class="banner banner-bad" th:if="${param.notified != null and param.notified[0] == 'false'}">Saved and shown in every signed-in user's website bell — but the Android push itself didn't go out, since push notifications aren't configured on the server.</p>
             <form method="post" th:action="@{/admin/dashboard/notify}" class="message-form">
-                <label>Title<input type="text" name="title" maxlength="100" required="required"/></label>
                 <label>Message<textarea name="body" rows="3" maxlength="500" required="required"></textarea></label>
                 <button type="submit" class="btn-accent">Send to all users</button>
             </form>
@@ -158,7 +157,7 @@
             </div>
             <ul class="message-list">
                 <li th:each="m : ${recentMessages}">
-                    <p class="message-subject" th:text="${m.subject}"></p>
+                    <p class="message-subject" th:text="${m.subject == 'VedicApp' ? 'VedicApp : ' + #strings.abbreviate(m.body, 80) : m.subject}"></p>
                     <p class="message-meta" th:text="${m.target} + ' · ' + ${m.sentCount} + ' sent · ' + ${@adminFmt.dateTime(m.sentAt)}"></p>
                 </li>
                 <li th:if="${recentMessages.isEmpty()}" class="empty">No messages sent yet.</li>

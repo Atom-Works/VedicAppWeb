@@ -14,6 +14,9 @@ import org.springframework.transaction.annotation.Transactional
 import java.sql.ResultSet
 import java.time.Clock
 
+/** Every notification is shown as "VedicApp : message". */
+const val APP_NAME = "VedicApp"
+
 enum class MessageTarget { ALL, PREMIUM, FREE, ONE }
 
 data class SentMessage(
@@ -85,10 +88,10 @@ class MessageService(
         // Android bell: "everyone" goes out on the shared topic every signed-in phone is subscribed to;
         // a targeted send instead goes straight to that group's registered device tokens, if any.
         if (target == MessageTarget.ALL) {
-            notifier.notifyCustom(subject, body)
+            notifier.notifyCustom(APP_NAME, body)
         } else {
             val tokens = deviceTokens.tokensFor(recipientUsers.map { it.uid })
-            notifier.notifyTokens(tokens, subject, body)
+            notifier.notifyTokens(tokens, APP_NAME, body)
         }
 
         return SentMessage(id, subject, body, target, targetUid, sent, failed, now)
@@ -118,9 +121,9 @@ class MessageService(
         ).param("subject", subject).param("body", body).param("target", target.name).param("targetUid", one)
             .param("now", clock.millis()).param("excluded", excluded).update()
 
-        if (target == MessageTarget.ALL) return notifier.notifyCustom(subject, body)
+        if (target == MessageTarget.ALL) return notifier.notifyCustom(APP_NAME, body)
         val uids = recipientsFor(target, one).map { it.uid }.filter { it != excluded }
-        notifier.notifyTokens(deviceTokens.tokensFor(uids), subject, body)
+        notifier.notifyTokens(deviceTokens.tokensFor(uids), APP_NAME, body)
         return true
     }
 

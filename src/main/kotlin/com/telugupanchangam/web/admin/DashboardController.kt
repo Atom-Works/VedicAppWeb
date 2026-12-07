@@ -45,8 +45,8 @@ class DashboardController(
     }
 
     @PostMapping("/admin/dashboard/notify")
-    fun notify(@RequestParam title: String, @RequestParam body: String, model: Model): String {
-        val sent = messages.sendPushOnly(title.trim(), body.trim())
+    fun notify(@RequestParam body: String, model: Model): String {
+        val sent = messages.sendPushOnly(APP_NAME, body.trim())
         return "redirect:/admin/dashboard?notified=" + sent
     }
 }

@@ -1,5 +1,11 @@
 package com.telugupanchangam.web
 
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertTrue
+import com.telugupanchangam.web.admin.MessageService
+import com.telugupanchangam.web.admin.MessageTarget
+import org.hamcrest.Matchers.not
+import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.context.SpringBootTest
@@ -22,7 +28,10 @@ import org.hamcrest.Matchers.containsString
 @ActiveProfiles("dev")
 @Transactional
 class AdminAlertsPageTests {
+    @Autowired lateinit var messages: MessageService
     @Autowired lateinit var context: WebApplicationContext
+    @Autowired lateinit var accounts: com.telugupanchangam.web.account.AccountService
+    @Autowired lateinit var bell: com.telugupanchangam.web.admin.NotificationService
 
     private fun mvc() = MockMvcBuilders.webAppContextSetup(context).apply<DefaultMockMvcBuilder>(springSecurity()).build()
     private fun admin() = user("admin-uid").roles("ADMIN", "USER")
@@ -35,13 +44,62 @@ class AdminAlertsPageTests {
     }
 
     @Test
+    fun `One user on either tab reaches only that person's bell`() {
+        accounts.touch("chosen-uid", "chosen@example.com")
+        accounts.touch("other-uid", "other@example.com")
+
+        listOf("/admin/messages" to "Email tab one", "/admin/messages/inapp" to "InApp tab one").forEach { (url, subject) ->
+            mvc().perform(
+                post(url).with(admin()).with(csrf())
+                    .param("subject", subject).param("body", subject).param("target", "ONE").param("targetUid", "chosen-uid")
+            ).andExpect(status().isOk)
+
+            assertTrue(bell.forUser("chosen-uid").any { it.body == subject })
+            assertFalse(bell.forUser("other-uid").any { it.body == subject })
+        }
+        // The log names the person, so the admin can see who a message went to.
+        mvc().perform(get("/admin/messages").with(admin()))
+            .andExpect(content().string(containsString("Only chosen@example.com")))
+    }
+
+    @Test
     fun `sending from the InApp tab confirms and lists the message in the log`() {
         mvc().perform(
             post("/admin/messages/inapp").with(admin()).with(csrf())
-                .param("subject", "Page test notice").param("body", "Hello").param("target", "ALL")
+                .param("body", "Page test notice").param("target", "ALL")
         )
             .andExpect(status().isOk)
             .andExpect(content().string(containsString("in the bell")))
-            .andExpect(content().string(containsString("Page test notice")))
+            .andExpect(content().string(containsString("VedicApp : Page test notice")))
+    }
+
+    /** The calls the Android bell makes, with a phone user's token. */
+    private fun phone(uid: String) = jwt().jwt { it.subject(uid) }
+
+    @Test
+    fun `the app's Clear all empties that person's bell and nobody else's`() {
+        accounts.touch("phone-uid", "phone@example.com")
+        accounts.touch("friend-uid", "friend@example.com")
+        messages.sendInApp("VedicApp", "Before clearing", MessageTarget.ALL, null, null)
+
+        mvc().perform(post("/api/v1/notifications/clear").with(phone("phone-uid"))).andExpect(status().isOk)
+
+        mvc().perform(get("/api/v1/notifications").with(phone("phone-uid")))
+            .andExpect(content().string(not(containsString("Before clearing"))))
+        mvc().perform(get("/api/v1/notifications").with(phone("friend-uid")))
+            .andExpect(content().string(containsString("Before clearing")))
+    }
+
+    @Test
+    fun `clearing a message in the admin log removes it for every user`() {
+        accounts.touch("phone-uid", "phone@example.com")
+        messages.sendInApp("VedicApp", "Recall me", MessageTarget.ALL, null, null)
+        val id = messages.history(1).first().id
+
+        mvc().perform(post("/admin/notification-logs/$id/delete").with(admin()).with(csrf()))
+            .andExpect(status().is3xxRedirection)
+
+        mvc().perform(get("/api/v1/notifications").with(phone("phone-uid")))
+            .andExpect(content().string(not(containsString("Recall me"))))
     }
 }
