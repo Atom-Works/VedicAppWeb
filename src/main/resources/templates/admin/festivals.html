@@ -2,30 +2,32 @@
 <html xmlns:th="http://www.thymeleaf.org" th:replace="~{admin/fragments/shell :: page(title=~{::title}, content=~{::section})}">
 <head><title th:text="'Festivals ' + ${year}">Festivals</title></head>
 <body>
-<section>
-    <div class="month-nav">
-        <a th:if="${prevYear}" th:href="@{/admin/festivals(year=${prevYear})}">&larr; Previous year</a>
-        <h1 th:text="'Festivals ' + ${year}"></h1>
-        <a th:if="${nextYear}" th:href="@{/admin/festivals(year=${nextYear})}">Next year &rarr;</a>
+<section class="pc">
+    <div class="pc-head">
+        <div>
+            <h1 th:text="'Festivals ' + ${year}"></h1>
+            <p class="pc-muted">Click a date to see its panchangam. Past dates are faded.</p>
+        </div>
+        <div class="pc-actions">
+            <a class="pc-btn" th:if="${prevYear}" th:href="@{/admin/festivals(year=${prevYear})}" th:text="'&larr; ' + ${prevYear}"></a>
+            <a class="pc-btn" th:if="${nextYear}" th:href="@{/admin/festivals(year=${nextYear})}" th:text="${nextYear} + ' &rarr;'"></a>
+            <input type="search" placeholder="Search festivals" data-filter=".pc-festival-row" aria-label="Search festivals"/>
+        </div>
     </div>
-    <section class="panel" th:each="m : ${months}">
-        <h2 th:text="${m.title}"></h2>
-        <table class="data-table">
-            <tbody>
-            <tr th:each="r : ${m.rows}" th:classappend="${r.past} ? 'row-past'">
-                <td class="festival-date">
-                    <a th:href="@{'/admin/day/' + ${r.iso}}" th:text="${r.date}"></a>
-                    <span class="mono-small" th:text="${r.weekday}"></span>
-                </td>
-                <td>
-                    <span th:each="it, i : ${r.items}">
-                        <strong th:text="${it.name}"></strong><span th:if="${!i.last}">, </span>
-                    </span>
-                </td>
-            </tr>
-            </tbody>
-        </table>
-    </section>
+
+    <div class="pc-grid">
+        <div class="pc-card" th:each="m : ${months}">
+            <h2 th:text="${m.title}"></h2>
+            <ul class="pc-list">
+                <li class="pc-festival-row" th:each="r : ${m.rows}" th:classappend="${r.past} ? 'pc-past'">
+                    <a th:href="@{'/admin/day/' + ${r.iso}}" th:text="${r.date} + ' · ' + ${r.weekday}"></a>
+                    <div>
+                        <b style="display:block" th:each="it : ${r.items}" th:text="${it.name}"></b>
+                    </div>
+                </li>
+            </ul>
+        </div>
+    </div>
 </section>
 </body>
 </html>

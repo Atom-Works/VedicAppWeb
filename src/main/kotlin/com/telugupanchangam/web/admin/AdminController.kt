@@ -207,9 +207,14 @@ class AdminController(
         model.addAttribute("hero", builder.hero(festivals))
         model.addAttribute("polar", p.polarFallback)
         model.addAttribute("sky", builder.skyTimes())
-        model.addAttribute("details", builder.details())
-        model.addAttribute("elements", builder.elements())
-        model.addAttribute("timings", builder.timings())
+        model.addAttribute("detailGroups", builder.details().groups())
+        model.addAttribute("elementGroups", builder.elements().groups())
+        val (good, avoid) = builder.timings().groups().partition { it.marker == "good" }
+        model.addAttribute("goodTimes", good)
+        model.addAttribute("avoidTimes", avoid)
+        model.addAttribute("iso", date.toString())
+        model.addAttribute("minDate", PanchangService.SUPPORTED_DATES.start.toString())
+        model.addAttribute("maxDate", PanchangService.SUPPORTED_DATES.endInclusive.toString())
         model.addAttribute("special", DaySpecials.of(p, lang))
         model.addAttribute("festivals", festivals.map { NamedNote(it.name(lang), it.noteEn) })
         model.addAttribute("nextDays", if (isToday) nextSpecialDays(date) else emptyList<com.telugupanchangam.web.pages.NextDay>())
@@ -243,11 +248,14 @@ class AdminController(
             CalendarCell(
                 d, date.toString(), Names.tithi(p.tithiAtSunrise, lang), Names.nakshatra(p.nakshatraAtSunrise, lang),
                 festivals[date].orEmpty().map { it.name(lang) }, date == now,
-                listOf("pournami", "amavasya", "ekadashi").firstOrNull { it in categories }.orEmpty()
+                listOf("pournami", "amavasya", "ekadashi").firstOrNull { it in categories }.orEmpty(),
+                labels.weekdaysShort[date.dayOfWeek.value % 7]
             )
         }
         model.addAttribute("tab", "calendar")
-        model.addAttribute("title", Fmt.monthYear(ym, lang))
+        model.addAttribute("heading", Fmt.monthYear(ym, lang))
+        model.addAttribute("month", ym.toString())
+        model.addAttribute("weekdays", labels.weekdaysShort)
         model.addAttribute("cells", cells)
         // Empty boxes before the 1st, in a week that starts on Sunday.
         model.addAttribute("blanks", (1..ym.atDay(1).dayOfWeek.value % 7).toList())
@@ -288,7 +296,7 @@ class AdminController(
         val d = date?.takeIf { it.isNotBlank() }?.let(::parseDate) ?: now.toLocalDate()
         val p = panchang.day(place, d, flags)
         model.addAttribute("tab", "timings")
-        model.addAttribute("title", Fmt.dateLong(d, lang))
+        model.addAttribute("heading", Fmt.dateLong(d, lang))
         model.addAttribute("iso", d.toString())
         model.addAttribute("groups", DayPageBuilder(p, lang, labels).slotGroups(now))
         return "admin/timings"

@@ -2,57 +2,63 @@
 <html xmlns:th="http://www.thymeleaf.org" th:replace="~{admin/fragments/shell :: page(title=~{::title}, content=~{::section})}">
 <head><title>Kundli matching</title></head>
 <body>
-<section>
-    <header class="admin-header">
-        <h1>Kundli matching</h1>
-        <p class="admin-sub">Simplified Ashta Kuta (8-point) nakshatra/rashi matching — a traditional first screen, not a substitute for a priest's full reading.</p>
-    </header>
-    <section class="panel panel-form">
-        <form method="get" th:action="@{/admin/kundli}" class="message-form">
-            <div class="panel-row">
-                <div style="flex:1;min-width:220px">
-                    <h3>Bride</h3>
-                    <label>Nakshatra
-                        <select name="gn">
-                            <option th:each="n : ${nakshatras}" th:value="${n.first}" th:text="${n.second}" th:selected="${n.first == gn}"></option>
-                        </select>
-                    </label>
-                    <label>Rashi
-                        <select name="gr">
-                            <option th:each="r : ${rashis}" th:value="${r.first}" th:text="${r.second}" th:selected="${r.first == gr}"></option>
-                        </select>
-                    </label>
-                </div>
-                <div style="flex:1;min-width:220px">
-                    <h3>Groom</h3>
-                    <label>Nakshatra
-                        <select name="bn">
-                            <option th:each="n : ${nakshatras}" th:value="${n.first}" th:text="${n.second}" th:selected="${n.first == bn}"></option>
-                        </select>
-                    </label>
-                    <label>Rashi
-                        <select name="br">
-                            <option th:each="r : ${rashis}" th:value="${r.first}" th:text="${r.second}" th:selected="${r.first == br}"></option>
-                        </select>
-                    </label>
-                </div>
-            </div>
-            <button type="submit" class="btn-accent">Check match</button>
+<section class="pc">
+    <div class="pc-head">
+        <div>
+            <h1>Kundli matching</h1>
+            <p class="pc-muted">Simplified Ashta Kuta (8-point) nakshatra/rashi matching. A traditional first screen, not a substitute for a priest's full reading.</p>
+        </div>
+    </div>
+    <div class="pc-card">
+        <form method="get" th:action="@{/admin/kundli}" class="pc-form pc-two">
+            <fieldset class="pc-fieldset">
+                <legend>Bride</legend>
+                <label>Nakshatra
+                    <select name="gn">
+                        <option th:each="n : ${nakshatras}" th:value="${n.first}" th:text="${n.second}" th:selected="${n.first == gn}"></option>
+                    </select>
+                </label>
+                <label>Rashi
+                    <select name="gr">
+                        <option th:each="r : ${rashis}" th:value="${r.first}" th:text="${r.second}" th:selected="${r.first == gr}"></option>
+                    </select>
+                </label>
+            </fieldset>
+            <fieldset class="pc-fieldset">
+                <legend>Groom</legend>
+                <label>Nakshatra
+                    <select name="bn">
+                        <option th:each="n : ${nakshatras}" th:value="${n.first}" th:text="${n.second}" th:selected="${n.first == bn}"></option>
+                    </select>
+                </label>
+                <label>Rashi
+                    <select name="br">
+                        <option th:each="r : ${rashis}" th:value="${r.first}" th:text="${r.second}" th:selected="${r.first == br}"></option>
+                    </select>
+                </label>
+            </fieldset>
+            <button type="submit" class="pc-btn pc-primary pc-wide">Check match</button>
         </form>
-    </section>
+    </div>
 
-    <section class="panel" th:if="${match != null}">
-        <h2>Total: <span th:text="${match.total}"></span> / <span th:text="${match.max}"></span> — <span th:text="${tier}"></span></h2>
-        <table class="data-table">
-            <thead><tr><th>Kuta</th><th>Score</th><th>Max</th></tr></thead>
-            <tbody>
-            <tr th:each="k : ${match.kutas}">
-                <td th:text="${k.name}"></td><td th:text="${k.score}"></td><td th:text="${k.max}"></td>
-            </tr>
-            </tbody>
-        </table>
-        <p class="admin-sub">A traditional estimate only. Consult a priest/astrologer before a marriage decision.</p>
-    </section>
+    <div class="pc-card" th:if="${match != null}">
+        <div class="pc-card-head">
+            <h2>Total: <span th:text="${match.total}"></span> / <span th:text="${match.max}"></span></h2>
+            <span class="pc-tag" th:text="${tier}"></span>
+        </div>
+        <div class="pc-meter"><div th:style="'width:' + ${match.total * 100 / match.max} + '%'"></div></div>
+        <div class="pc-scroll">
+            <table class="pc-table">
+                <thead><tr><th>Kuta</th><th>Score</th><th>Max</th></tr></thead>
+                <tbody>
+                <tr th:each="k : ${match.kutas}">
+                    <td th:text="${k.name}"></td><td th:text="${k.score}"></td><td th:text="${k.max}"></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <p class="pc-muted">A traditional estimate only. Consult a priest/astrologer before a marriage decision.</p>
+    </div>
 </section>
 </body>
 </html>

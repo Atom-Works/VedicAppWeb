@@ -2,38 +2,45 @@
 <html xmlns:th="http://www.thymeleaf.org" th:replace="~{admin/fragments/shell :: page(title=~{::title}, content=~{::section})}">
 <head><title>Purohits</title></head>
 <body>
-<section>
-    <header class="admin-header">
-        <h1>Purohits</h1>
-        <p class="admin-sub">The same purohit directory the app reads and writes, straight from Firestore.</p>
-    </header>
+<section class="pc">
+    <div class="pc-head">
+        <div>
+            <h1>Purohits</h1>
+            <p class="pc-muted">The same purohit directory the app reads and writes, straight from Firestore.</p>
+        </div>
+        <div class="pc-actions" th:if="${connected}">
+            <input type="search" placeholder="Search name or city" data-filter=".pc-row" aria-label="Search purohits"/>
+        </div>
+    </div>
 
     <p class="banner banner-bad" th:unless="${connected}">
         Not connected to Firestore. Set <code>FIREBASE_CREDENTIALS_PATH</code> to a Firebase service account
         JSON key (Firebase console → Project settings → Service accounts → Generate new private key) and restart.
     </p>
 
-    <section class="panel" th:if="${connected}">
-        <table class="admin-table admin-table-wide">
-            <thead><tr><th>Name</th><th>City</th><th>Gothram</th><th>Experience</th><th>Phone</th><th></th></tr></thead>
-            <tbody>
-            <tr th:each="p : ${purohits}">
-                <td th:text="${p.displayName}"></td>
-                <td th:text="${p.city}"></td>
-                <td th:text="${p.gothram}"></td>
-                <td th:text="${p.experience}"></td>
-                <td th:text="${p.phonePublic} ? ${p.mobileNumber} : 'private'"></td>
-                <td>
-                    <form method="post" th:action="@{'/admin/purohits/' + ${p.uid} + '/remove'}"
-                          onsubmit="return confirm('Remove this purohit listing?')">
-                        <button type="submit" class="btn-danger">Remove</button>
-                    </form>
-                </td>
-            </tr>
-            <tr th:if="${purohits.isEmpty()}"><td colspan="6" class="empty">No purohits registered yet.</td></tr>
-            </tbody>
-        </table>
-    </section>
+    <div class="pc-card" th:if="${connected}">
+        <div class="pc-scroll">
+            <table class="pc-table">
+                <thead><tr><th>Name</th><th>City</th><th>Gothram</th><th>Experience</th><th>Phone</th><th></th></tr></thead>
+                <tbody>
+                <tr class="pc-row" th:each="p : ${purohits}">
+                    <td th:text="${p.displayName}"></td>
+                    <td th:text="${p.city}"></td>
+                    <td th:text="${p.gothram}"></td>
+                    <td th:text="${p.experience}"></td>
+                    <td th:text="${p.phonePublic} ? ${p.mobileNumber} : 'private'"></td>
+                    <td>
+                        <form method="post" th:action="@{'/admin/purohits/' + ${p.uid} + '/remove'}"
+                              onsubmit="return confirm('Remove this purohit listing?')">
+                            <button type="submit" class="btn-danger">Remove</button>
+                        </form>
+                    </td>
+                </tr>
+                <tr th:if="${purohits.isEmpty()}"><td colspan="6" class="empty">No purohits registered yet.</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
 </section>
 </body>
 </html>

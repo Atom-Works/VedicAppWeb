@@ -2,33 +2,37 @@
 <html xmlns:th="http://www.thymeleaf.org" th:replace="~{admin/fragments/shell :: page(title=~{::title}, content=~{::section})}">
 <head><title>Muhurtham finder</title></head>
 <body>
-<section>
-    <header class="admin-header">
-        <h1>Muhurtham finder</h1>
-        <p class="admin-sub">Hyderabad. Shows times when the tithi, nakshatra and weekday suit the activity, and Rahu Kalam, Yamagandam, Gulika, Durmuhurtham and Varjyam are not running.</p>
-    </header>
-    <section class="panel panel-form">
-        <form method="get" th:action="@{/admin/muhurtham}" class="message-form">
+<section class="pc">
+    <div class="pc-head">
+        <div>
+            <h1>Muhurtham finder</h1>
+            <p class="pc-muted">Hyderabad. Times when the tithi, nakshatra and weekday suit the activity, and Rahu Kalam, Yamagandam, Gulika, Durmuhurtham and Varjyam are not running.</p>
+        </div>
+    </div>
+    <div class="pc-card">
+        <form method="get" th:action="@{/admin/muhurtham}" class="pc-form">
             <label>Activity
-                <select name="purpose">
+                <select name="purpose" required="required">
                     <option value="">Choose an activity</option>
                     <option th:each="p : ${purposes}" th:value="${p.id}" th:text="${p.nameEn}" th:selected="${p.id == purpose}"></option>
                 </select>
             </label>
             <label>Days to search<input type="number" name="days" th:value="${days}" min="1" max="90"/></label>
-            <button type="submit" class="btn-accent">Search</button>
+            <button type="submit" class="pc-btn pc-primary">Search</button>
         </form>
-    </section>
+    </div>
 
-    <section class="panel" th:if="${results != null}">
+    <th:block th:if="${results != null}">
         <h2>Results</h2>
-        <p th:if="${results.isEmpty()}">No suitable time found in this period.</p>
-        <div th:each="d : ${results}" style="margin-bottom:14px">
-            <p class="message-subject" th:text="${d.date}"></p>
-            <ul><li th:each="w : ${d.windows}" th:text="${w}"></li></ul>
+        <p class="pc-card" th:if="${results.isEmpty()}">No suitable time found in this period.</p>
+        <div class="pc-small-grid">
+            <div class="pc-tile" th:each="d : ${results}">
+                <span class="pc-value" th:text="${d.date}"></span>
+                <span class="pc-label" th:each="w : ${d.windows}" th:text="${w}"></span>
+            </div>
         </div>
-        <p class="admin-sub">Traditional guidance only. For weddings and other major ceremonies please consult your priest.</p>
-    </section>
+        <p class="pc-muted">Traditional guidance only. For weddings and other major ceremonies please consult your priest.</p>
+    </th:block>
 </section>
 </body>
 </html>

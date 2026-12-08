@@ -16,14 +16,22 @@ import java.time.ZonedDateTime
 
 /** [marker] is "good", "bad" or "" and colours the row. */
 data class Row(val cells: List<String>, val strong: Boolean = false, val marker: String = "")
-data class Table(val title: String, val headers: List<String>, val rows: List<Row>)
+data class Table(val title: String, val headers: List<String>, val rows: List<Row>) {
+    /** Rows under one label: a row whose first cell is empty continues the row above it. */
+    fun groups(): List<Group> = rows.fold(mutableListOf<Group>()) { out, row ->
+        if (row.cells[0].isNotEmpty() || out.isEmpty()) out += Group(row.cells[0], row.marker, listOf(row))
+        else out[out.lastIndex] = out.last().let { it.copy(rows = it.rows + row) }
+        out
+    }
+}
+data class Group(val label: String, val marker: String, val rows: List<Row>)
 data class Fact(val label: String, val value: String, val note: String)
 data class Hero(val weekday: String, val date: String, val festival: String?, val facts: List<Fact>, val chips: List<String>)
 data class NamedNote(val name: String, val note: String)
 data class NextDay(val name: String, val date: String, val iso: String, val daysAway: Long)
 data class CalendarCell(
     val day: Int, val iso: String, val tithi: String, val nakshatra: String, val festivals: List<String>,
-    val isToday: Boolean, val mark: String
+    val isToday: Boolean, val mark: String, val weekday: String
 )
 data class FestivalRow(val iso: String, val date: String, val weekday: String, val items: List<NamedNote>, val past: Boolean)
 data class FestivalMonth(val title: String, val rows: List<FestivalRow>)

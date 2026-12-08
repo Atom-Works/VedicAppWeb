@@ -1,33 +1,41 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" th:replace="~{admin/fragments/shell :: page(title=~{::title}, content=~{::section})}">
-<head><title th:text="'Calendar · ' + ${title}">Calendar</title></head>
+<head><title th:text="'Calendar · ' + ${heading}">Calendar</title></head>
 <body>
-<section>
-    <header class="admin-header">
-        <h1>Calendar</h1>
-        <p class="admin-sub">Hyderabad, Surya Siddhanta — the panchangam engine's own reference view. Not shown to visitors.</p>
-    </header>
-
-    <div class="month-nav">
-        <a th:if="${prevMonth}" th:href="@{/admin/calendar(month=${prevMonth})}">&larr; Previous</a>
-        <h2 th:text="${title}"></h2>
-        <a th:if="${nextMonth}" th:href="@{/admin/calendar(month=${nextMonth})}">Next &rarr;</a>
+<section class="pc">
+    <div class="pc-head">
+        <div>
+            <h1 th:text="${heading}"></h1>
+            <p class="pc-muted">Hyderabad, Surya Siddhanta. Click a day to see its full panchangam.</p>
+        </div>
+        <div class="pc-actions">
+            <a class="pc-btn" th:if="${prevMonth}" th:href="@{/admin/calendar(month=${prevMonth})}" aria-label="Previous month">&larr;</a>
+            <input type="month" th:value="${month}" data-goto="/admin/calendar?month=" aria-label="Choose a month"/>
+            <a class="pc-btn" th:if="${nextMonth}" th:href="@{/admin/calendar(month=${nextMonth})}" aria-label="Next month">&rarr;</a>
+            <a class="pc-btn" th:href="@{/admin/calendar}">This month</a>
+        </div>
     </div>
 
-    <section class="panel">
-        <div class="cal-grid">
-            <div class="cal-weekday">Sun</div><div class="cal-weekday">Mon</div><div class="cal-weekday">Tue</div>
-            <div class="cal-weekday">Wed</div><div class="cal-weekday">Thu</div><div class="cal-weekday">Fri</div>
-            <div class="cal-weekday">Sat</div>
-            <div class="cal-cell cal-blank" th:each="b : ${blanks}"></div>
-            <a class="cal-cell" th:each="c : ${cells}" th:href="@{'/admin/day/' + ${c.iso}}"
-               th:classappend="(${c.isToday} ? ' cal-today' : '') + (${!c.mark.isEmpty()} ? ' cal-mark-' + ${c.mark} : '')">
-                <span class="cal-day" th:text="${c.day}"></span>
-                <span class="cal-tithi" th:text="${c.tithi}"></span>
-                <span class="cal-fest" th:if="${!c.festivals.isEmpty()}" th:text="${c.festivals[0]}"></span>
+    <div class="pc-card">
+        <div class="pc-cal">
+            <div class="pc-cal-head" th:each="w : ${weekdays}" th:text="${w}"></div>
+            <div class="pc-blank" th:each="b : ${blanks}"></div>
+            <a class="pc-day" th:each="c : ${cells}" th:href="@{'/admin/day/' + ${c.iso}}"
+               th:classappend="(${c.isToday} ? ' pc-today' : '') + (${!c.mark.isEmpty()} ? ' pc-' + ${c.mark} : '')">
+                <span class="pc-day-weekday" th:text="${c.weekday}"></span>
+                <span class="pc-day-num" th:text="${c.day}"></span>
+                <span class="pc-day-small" th:text="${c.tithi}" th:title="${c.tithi}"></span>
+                <span class="pc-day-small" th:text="${c.nakshatra}" th:title="${c.nakshatra}"></span>
+                <span class="pc-day-fest" th:each="f : ${c.festivals}" th:text="${f}"></span>
             </a>
         </div>
-    </section>
+        <div class="pc-legend">
+            <span><i class="pc-today"></i>Today</span>
+            <span><i class="pc-pournami"></i>Pournami</span>
+            <span><i class="pc-amavasya"></i>Amavasya</span>
+            <span><i class="pc-ekadashi"></i>Ekadashi</span>
+        </div>
+    </div>
 </section>
 </body>
 </html>

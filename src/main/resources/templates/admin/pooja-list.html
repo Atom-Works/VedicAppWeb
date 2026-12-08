@@ -2,16 +2,21 @@
 <html xmlns:th="http://www.thymeleaf.org" th:replace="~{admin/fragments/shell :: page(title=~{::title}, content=~{::section})}">
 <head><title>Pooja guides</title></head>
 <body>
-<section>
-    <header class="admin-header">
-        <h1>Pooja guides</h1>
-        <p class="admin-sub">What you need, the mantra and the order of steps — a general guide, varies with family tradition.</p>
-        <p><a th:href="@{/admin/books}">Devotional books &rarr;</a></p>
-    </header>
-    <div class="card-grid">
-        <a class="pooja-card" th:each="p : ${pujas}" th:href="@{'/admin/pooja/' + ${p.id}}">
-            <p class="message-subject" th:text="${p.name}"></p>
-            <p class="message-meta" th:text="${p.whenText}"></p>
+<section class="pc">
+    <div class="pc-head">
+        <div>
+            <h1>Pooja guides</h1>
+            <p class="pc-muted">What you need, the mantra and the order of steps. A general guide; it varies with family tradition.</p>
+        </div>
+        <div class="pc-actions">
+            <input type="search" placeholder="Search poojas" data-filter=".pc-puja" aria-label="Search poojas"/>
+            <a class="pc-btn" th:href="@{/admin/books}">Devotional books &rarr;</a>
+        </div>
+    </div>
+    <div class="pc-small-grid">
+        <a class="pc-tile pc-puja" th:each="p : ${pujas}" th:href="@{'/admin/pooja/' + ${p.id}}">
+            <span class="pc-value" th:text="${p.name}"></span>
+            <span class="pc-label" th:text="${p.whenText}"></span>
         </a>
     </div>
 </section>

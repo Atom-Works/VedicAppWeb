@@ -2,34 +2,42 @@
 <html xmlns:th="http://www.thymeleaf.org" th:replace="~{admin/fragments/shell :: page(title=~{::title}, content=~{::section})}">
 <head><title>Temples nearby</title></head>
 <body>
-<section>
-    <header class="admin-header">
-        <h1>Temples nearby</h1>
-        <p class="admin-sub">From OpenStreetMap's public Overpass API — no account, no key. Defaults to Hyderabad.</p>
-    </header>
-    <section class="panel panel-form">
-        <form method="get" th:action="@{/admin/temples}" class="message-form" style="flex-direction:row;flex-wrap:wrap;align-items:flex-end">
-            <label>Latitude<input type="text" name="lat" th:value="${lat}"/></label>
-            <label>Longitude<input type="text" name="lon" th:value="${lon}"/></label>
+<section class="pc">
+    <div class="pc-head">
+        <div>
+            <h1>Temples nearby</h1>
+            <p class="pc-muted">From OpenStreetMap's public Overpass API. Starts at Hyderabad.</p>
+        </div>
+    </div>
+    <div class="pc-card">
+        <form method="get" th:action="@{/admin/temples}" class="pc-form">
+            <label>Latitude<input type="text" name="lat" th:value="${lat}" inputmode="decimal"/></label>
+            <label>Longitude<input type="text" name="lon" th:value="${lon}" inputmode="decimal"/></label>
             <label>Radius (km)<input type="number" name="radiusKm" th:value="${radiusKm}" min="1" max="50"/></label>
-            <button type="submit" class="btn-accent">Search</button>
+            <button type="submit" class="pc-btn pc-primary">Search</button>
         </form>
-    </section>
+    </div>
 
     <p class="banner banner-bad" th:if="${searchFailed}">Couldn't load temples right now (Overpass may be slow or unreachable). Try again.</p>
-    <section class="panel" th:if="${results != null}">
-        <table class="data-table">
-            <thead><tr><th>Name</th><th>Distance</th><th>Deity</th></tr></thead>
-            <tbody>
-            <tr th:each="t : ${results}">
-                <td th:text="${t.name}"></td>
-                <td th:text="${#numbers.formatDecimal(t.distanceKm, 1, 1)} + ' km'"></td>
-                <td th:text="${t.deity}"></td>
-            </tr>
-            <tr th:if="${results.isEmpty()}"><td colspan="3" class="empty">No temples found in this range. Try a larger radius.</td></tr>
-            </tbody>
-        </table>
-    </section>
+    <div class="pc-card" th:if="${results != null}">
+        <div class="pc-card-head">
+            <h2 th:text="${results.size()} + ' temples'"></h2>
+        </div>
+        <input type="search" placeholder="Search name or deity" data-filter=".pc-row" aria-label="Search temples"/>
+        <div class="pc-scroll">
+            <table class="pc-table">
+                <thead><tr><th>Name</th><th>Distance</th><th>Deity</th></tr></thead>
+                <tbody>
+                <tr class="pc-row" th:each="t : ${results}">
+                    <td th:text="${t.name}"></td>
+                    <td th:text="${#numbers.formatDecimal(t.distanceKm, 1, 1)} + ' km'"></td>
+                    <td th:text="${t.deity}"></td>
+                </tr>
+                <tr th:if="${results.isEmpty()}"><td colspan="3" class="empty">No temples found in this range. Try a larger radius.</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
 </section>
 </body>
 </html>
