@@ -8,7 +8,7 @@
             <h1 th:text="${puja.name}"></h1>
             <p class="pc-muted" th:text="${puja.whenText}"></p>
         </div>
-        <div class="pc-actions"><a class="pc-btn" th:href="@{/admin/pooja}">&larr; All pooja guides</a></div>
+        <div class="pc-actions"><a class="pc-btn" th:href="@{/panchang/pooja}">&larr; All pooja guides</a></div>
     </div>
 
     <div class="pc-card" th:if="${!#strings.isEmpty(puja.mantra)}">

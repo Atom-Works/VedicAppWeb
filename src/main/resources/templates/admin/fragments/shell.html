@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- The admin shell: the top bar with the admin menu, wrapping every /admin/** page except the login screen. -->
+<!-- The admin shell: the top bar with the admin menu, wrapping every /admin/** and /panchang/** page. -->
 <html xmlns:th="http://www.thymeleaf.org">
 <body>
 <th:block th:fragment="page(title, content)">
@@ -15,7 +15,7 @@
         <link rel="stylesheet" th:href="@{/css/theme.css}"/>
     </head>
     <body class="admin">
-    <th:block th:insert="~{public/fragments/site :: header('admin', true, true)}"></th:block>
+    <th:block th:insert="~{public/fragments/site :: header(${viewerIsAdmin} ? 'admin' : 'panchang', true, ${viewerIsAdmin})}"></th:block>
     <div class="admin-shell">
         <main class="admin-main" th:insert="${content}"></main>
     </div>

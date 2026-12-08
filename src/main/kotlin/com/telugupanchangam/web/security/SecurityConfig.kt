@@ -124,11 +124,15 @@ class SecurityConfig {
         return http.build()
     }
 
-    /** The public web pages (panchangam, calendar, settings): open to everyone. Their forms keep CSRF protection. */
+    /** The public web pages are open to everyone; the panchang pages need a signed-in person. Forms keep CSRF protection. */
     @Bean
     @Order(4)
     fun pageSecurity(http: HttpSecurity): SecurityFilterChain {
-        http.authorizeHttpRequests { it.anyRequest().permitAll() }
+        http.authorizeHttpRequests {
+                it.requestMatchers("/panchang/**").hasAnyRole("USER", "ADMIN")
+                it.anyRequest().permitAll()
+            }
+            .exceptionHandling { it.authenticationEntryPoint(LoginUrlAuthenticationEntryPoint("/login")) }
             .headers { it.contentSecurityPolicy { csp -> csp.policyDirectives(CSP) } }
         return http.build()
     }

@@ -10,11 +10,11 @@
         </div>
         <div class="pc-actions">
             <input type="search" placeholder="Search poojas" data-filter=".pc-puja" aria-label="Search poojas"/>
-            <a class="pc-btn" th:href="@{/admin/books}">Devotional books &rarr;</a>
+            <a class="pc-btn" th:href="@{/panchang/books}">Devotional books &rarr;</a>
         </div>
     </div>
     <div class="pc-small-grid">
-        <a class="pc-tile pc-puja" th:each="p : ${pujas}" th:href="@{'/admin/pooja/' + ${p.id}}">
+        <a class="pc-tile pc-puja" th:each="p : ${pujas}" th:href="@{'/panchang/pooja/' + ${p.id}}">
             <span class="pc-value" th:text="${p.name}"></span>
             <span class="pc-label" th:text="${p.whenText}"></span>
         </a>

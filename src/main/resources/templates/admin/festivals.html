@@ -9,8 +9,8 @@
             <p class="pc-muted">Click a date to see its panchangam. Past dates are faded.</p>
         </div>
         <div class="pc-actions">
-            <a class="pc-btn" th:if="${prevYear}" th:href="@{/admin/festivals(year=${prevYear})}" th:text="'&larr; ' + ${prevYear}"></a>
-            <a class="pc-btn" th:if="${nextYear}" th:href="@{/admin/festivals(year=${nextYear})}" th:text="${nextYear} + ' &rarr;'"></a>
+            <a class="pc-btn" th:if="${prevYear}" th:href="@{/panchang/festivals(year=${prevYear})}" th:text="'&larr; ' + ${prevYear}"></a>
+            <a class="pc-btn" th:if="${nextYear}" th:href="@{/panchang/festivals(year=${nextYear})}" th:text="${nextYear} + ' &rarr;'"></a>
             <input type="search" placeholder="Search festivals" data-filter=".pc-festival-row" aria-label="Search festivals"/>
         </div>
     </div>
@@ -20,7 +20,7 @@
             <h2 th:text="${m.title}"></h2>
             <ul class="pc-list">
                 <li class="pc-festival-row" th:each="r : ${m.rows}" th:classappend="${r.past} ? 'pc-past'">
-                    <a th:href="@{'/admin/day/' + ${r.iso}}" th:text="${r.date} + ' · ' + ${r.weekday}"></a>
+                    <a th:href="@{'/panchang/day/' + ${r.iso}}" th:text="${r.date} + ' · ' + ${r.weekday}"></a>
                     <div>
                         <b style="display:block" th:each="it : ${r.items}" th:text="${it.name}"></b>
                     </div>

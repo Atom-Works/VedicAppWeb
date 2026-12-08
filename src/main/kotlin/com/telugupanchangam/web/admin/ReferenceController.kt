@@ -8,7 +8,7 @@ import org.springframework.web.bind.annotation.RequestParam
 
 @Controller
 class ReferenceController(private val temples: TempleService, private val vastu: VastuReferenceService) {
-    @GetMapping("/admin/temples")
+    @GetMapping("/panchang/temples")
     fun temples(
         @RequestParam(required = false) lat: Double?, @RequestParam(required = false) lon: Double?,
         @RequestParam(defaultValue = "15") radiusKm: Int, model: Model
@@ -26,7 +26,7 @@ class ReferenceController(private val temples: TempleService, private val vastu:
         return "admin/temples"
     }
 
-    @GetMapping("/admin/vastu")
+    @GetMapping("/panchang/vastu")
     fun vastu(model: Model): String {
         model.addAttribute("tab", "vastu")
         model.addAttribute("zones", vastu.zones)

@@ -10,7 +10,7 @@
         </div>
     </div>
     <div class="pc-card">
-        <form method="get" th:action="@{/admin/numerology}" class="pc-form">
+        <form method="get" th:action="@{/panchang/numerology}" class="pc-form">
             <label>Full name<input type="text" name="name" th:value="${name}" required="required"/></label>
             <label>Date of birth<input type="date" name="dob" th:value="${dob}" required="required"/></label>
             <button type="submit" class="pc-btn pc-primary">Calculate</button>

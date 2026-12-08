@@ -9,10 +9,10 @@
             <p class="pc-muted">Hyderabad, Surya Siddhanta.</p>
         </div>
         <div class="pc-actions">
-            <a class="pc-btn" th:if="${prevIso}" th:href="@{'/admin/day/' + ${prevIso}}" aria-label="Previous day">&larr;</a>
-            <input type="date" th:value="${iso}" th:min="${minDate}" th:max="${maxDate}" data-goto="/admin/day/" aria-label="Choose a date"/>
-            <a class="pc-btn" th:if="${nextIso}" th:href="@{'/admin/day/' + ${nextIso}}" aria-label="Next day">&rarr;</a>
-            <a class="pc-btn" th:unless="${isToday}" th:href="@{/admin/today}">Today</a>
+            <a class="pc-btn" th:if="${prevIso}" th:href="@{'/panchang/day/' + ${prevIso}}" aria-label="Previous day">&larr;</a>
+            <input type="date" th:value="${iso}" th:min="${minDate}" th:max="${maxDate}" data-goto="/panchang/day/" aria-label="Choose a date"/>
+            <a class="pc-btn" th:if="${nextIso}" th:href="@{'/panchang/day/' + ${nextIso}}" aria-label="Next day">&rarr;</a>
+            <a class="pc-btn" th:unless="${isToday}" th:href="@{/panchang/today}">Today</a>
             <button type="button" class="pc-btn" id="pcCustomToggle" aria-expanded="false" aria-controls="pcCustom">&#9881; Customize</button>
         </div>
     </div>
@@ -137,7 +137,7 @@
             <h2>Next special days</h2>
             <ul class="pc-list">
                 <li th:each="n : ${nextDays}">
-                    <a th:href="@{'/admin/day/' + ${n.iso}}" th:text="${n.name}"></a>
+                    <a th:href="@{'/panchang/day/' + ${n.iso}}" th:text="${n.name}"></a>
                     <span class="pc-muted" th:text="${n.date} + ' · ' + ${n.daysAway} + ' days'"></span>
                 </li>
             </ul>

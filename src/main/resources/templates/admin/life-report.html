@@ -14,7 +14,7 @@
     </div>
 
     <div class="pc-card pc-noprint">
-        <form method="post" th:action="@{/admin/life-report}" class="pc-form">
+        <form method="post" th:action="@{/panchang/life-report}" class="pc-form">
             <label>Name<input type="text" name="name" th:value="${name}" maxlength="60"/></label>
             <label>Date of birth<input type="date" name="date" th:value="${date}" min="1900-01-01" th:max="${today}" required="required"/></label>
             <label>Birth time (leave empty if not known)<input type="time" name="time" th:value="${time}"/></label>

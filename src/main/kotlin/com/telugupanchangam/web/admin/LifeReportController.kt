@@ -64,10 +64,10 @@ class LifeReportController {
 
     private val defaultCity = "${Place.Hyderabad.name}, IN"
 
-    @GetMapping("/admin/life-report")
+    @GetMapping("/panchang/life-report")
     fun form(model: Model): String = page(model, "", "", "", defaultCity, "en")
 
-    @PostMapping("/admin/life-report")
+    @PostMapping("/panchang/life-report")
     fun report(
         @RequestParam(defaultValue = "") name: String, @RequestParam(defaultValue = "") date: String,
         @RequestParam(defaultValue = "") time: String, @RequestParam(defaultValue = "") city: String,

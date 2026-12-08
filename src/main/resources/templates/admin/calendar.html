@@ -9,10 +9,10 @@
             <p class="pc-muted">Hyderabad, Surya Siddhanta. Click a day to see its full panchangam.</p>
         </div>
         <div class="pc-actions">
-            <a class="pc-btn" th:if="${prevMonth}" th:href="@{/admin/calendar(month=${prevMonth})}" aria-label="Previous month">&larr;</a>
-            <input type="month" th:value="${month}" data-goto="/admin/calendar?month=" aria-label="Choose a month"/>
-            <a class="pc-btn" th:if="${nextMonth}" th:href="@{/admin/calendar(month=${nextMonth})}" aria-label="Next month">&rarr;</a>
-            <a class="pc-btn" th:href="@{/admin/calendar}">This month</a>
+            <a class="pc-btn" th:if="${prevMonth}" th:href="@{/panchang/calendar(month=${prevMonth})}" aria-label="Previous month">&larr;</a>
+            <input type="month" th:value="${month}" data-goto="/panchang/calendar?month=" aria-label="Choose a month"/>
+            <a class="pc-btn" th:if="${nextMonth}" th:href="@{/panchang/calendar(month=${nextMonth})}" aria-label="Next month">&rarr;</a>
+            <a class="pc-btn" th:href="@{/panchang/calendar}">This month</a>
         </div>
     </div>
 
@@ -20,7 +20,7 @@
         <div class="pc-cal">
             <div class="pc-cal-head" th:each="w : ${weekdays}" th:text="${w}"></div>
             <div class="pc-blank" th:each="b : ${blanks}"></div>
-            <a class="pc-day" th:each="c : ${cells}" th:href="@{'/admin/day/' + ${c.iso}}"
+            <a class="pc-day" th:each="c : ${cells}" th:href="@{'/panchang/day/' + ${c.iso}}"
                th:classappend="(${c.isToday} ? ' pc-today' : '') + (${!c.mark.isEmpty()} ? ' pc-' + ${c.mark} : '')">
                 <span class="pc-day-weekday" th:text="${c.weekday}"></span>
                 <span class="pc-day-num" th:text="${c.day}"></span>

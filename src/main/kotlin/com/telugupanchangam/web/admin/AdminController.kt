@@ -157,10 +157,10 @@ class AdminController(
 
     // ---- panchangam views, moved in from the old public site --------------------------------------
 
-    @GetMapping("/admin/today")
+    @GetMapping("/panchang/today")
     fun todayPage(model: Model) = dayPage(today(), model)
 
-    @GetMapping("/admin/day/{date}")
+    @GetMapping("/panchang/day/{date}")
     fun dayPage(@PathVariable date: String, model: Model) = dayPage(parseDate(date), model)
 
     private fun dayPage(date: LocalDate, model: Model): String {
@@ -201,7 +201,7 @@ class AdminController(
         }
     }
 
-    @GetMapping("/admin/calendar")
+    @GetMapping("/panchang/calendar")
     fun calendar(@RequestParam(required = false) month: String?, model: Model): String {
         val now = today()
         val ym = month?.let(::parseMonth) ?: YearMonth.from(now)
@@ -230,7 +230,7 @@ class AdminController(
         return "admin/calendar"
     }
 
-    @GetMapping("/admin/festivals")
+    @GetMapping("/panchang/festivals")
     fun festivals(@RequestParam(required = false) year: Int?, model: Model): String {
         val now = today()
         val y = year ?: now.year
@@ -256,7 +256,7 @@ class AdminController(
         return "admin/festivals"
     }
 
-    @GetMapping("/admin/timings")
+    @GetMapping("/panchang/timings")
     fun timings(@RequestParam(required = false) date: String?, model: Model): String {
         val now = ZonedDateTime.now(place.zone)
         val d = date?.takeIf { it.isNotBlank() }?.let(::parseDate) ?: now.toLocalDate()

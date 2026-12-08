@@ -10,7 +10,7 @@
         </div>
     </div>
     <div class="pc-card">
-        <form method="get" th:action="@{/admin/temples}" class="pc-form">
+        <form method="get" th:action="@{/panchang/temples}" class="pc-form">
             <label>Latitude<input type="text" name="lat" th:value="${lat}" inputmode="decimal"/></label>
             <label>Longitude<input type="text" name="lon" th:value="${lon}" inputmode="decimal"/></label>
             <label>Radius (km)<input type="number" name="radiusKm" th:value="${radiusKm}" min="1" max="50"/></label>

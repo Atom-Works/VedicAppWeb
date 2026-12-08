@@ -35,7 +35,7 @@ class CalculatorController(private val panchang: PanchangService) {
         stream.bufferedReader(Charsets.UTF_8).use { MuhurthamRules.parse(it.readText()) }
     }
 
-    @GetMapping("/admin/numerology")
+    @GetMapping("/panchang/numerology")
     fun numerology(
         @RequestParam(required = false) name: String?, @RequestParam(required = false) dob: String?, model: Model
     ): String {
@@ -54,7 +54,7 @@ class CalculatorController(private val panchang: PanchangService) {
         return "admin/numerology"
     }
 
-    @GetMapping("/admin/kundli")
+    @GetMapping("/panchang/kundli")
     fun kundli(
         @RequestParam(required = false) gn: Int?, @RequestParam(required = false) gr: Int?,
         @RequestParam(required = false) bn: Int?, @RequestParam(required = false) br: Int?, model: Model
@@ -71,7 +71,7 @@ class CalculatorController(private val panchang: PanchangService) {
         return "admin/kundli"
     }
 
-    @GetMapping("/admin/muhurtham")
+    @GetMapping("/panchang/muhurtham")
     fun muhurtham(
         @RequestParam(required = false) purpose: String?, @RequestParam(defaultValue = "30") days: Int, model: Model
     ): String {

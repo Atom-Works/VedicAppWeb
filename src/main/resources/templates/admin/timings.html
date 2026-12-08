@@ -9,8 +9,8 @@
             <p class="pc-muted" th:text="${heading} + ' · Gowri, Choghadiya and Hora. For important ceremonies consult your priest.'"></p>
         </div>
         <div class="pc-actions">
-            <input type="date" th:value="${iso}" data-goto="/admin/timings?date=" aria-label="Choose a date"/>
-            <a class="pc-btn" th:href="@{/admin/timings}">Today</a>
+            <input type="date" th:value="${iso}" data-goto="/panchang/timings?date=" aria-label="Choose a date"/>
+            <a class="pc-btn" th:href="@{/panchang/timings}">Today</a>
         </div>
     </div>
 

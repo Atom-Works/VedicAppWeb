@@ -2,6 +2,28 @@
 <html xmlns:th="http://www.thymeleaf.org">
 <body>
 
+<!-- The Panchang drop-down, shared by the admin menu and the signed-in user's menu. -->
+<th:block th:if="false">
+    <details th:fragment="panchangMenu(isAdmin)" class="nav-menu" th:classappend="${ {'today','calendar','festivals','timings','purohits','bookings','pooja','numerology','kundli','life','muhurtham','temples','vastu'}.contains(tab)} ? ' active'">
+        <summary>Panchang</summary>
+        <div class="nav-menu-list">
+            <a th:href="@{/panchang/today}" th:classappend="${tab == 'today'} ? ' active'">Today</a>
+            <a th:href="@{/panchang/calendar}" th:classappend="${tab == 'calendar'} ? ' active'">Calendar</a>
+            <a th:href="@{/panchang/festivals}" th:classappend="${tab == 'festivals'} ? ' active'">Festivals</a>
+            <a th:href="@{/panchang/timings}" th:classappend="${tab == 'timings'} ? ' active'">Good Times</a>
+            <a th:if="${isAdmin}" th:href="@{/admin/purohits}" th:classappend="${tab == 'purohits'} ? ' active'">Purohits</a>
+            <a th:if="${isAdmin}" th:href="@{/admin/bookings}" th:classappend="${tab == 'bookings'} ? ' active'">Bookings</a>
+            <a th:href="@{/panchang/pooja}" th:classappend="${tab == 'pooja'} ? ' active'">Pooja guides</a>
+            <a th:href="@{/panchang/numerology}" th:classappend="${tab == 'numerology'} ? ' active'">Numerology</a>
+            <a th:href="@{/panchang/kundli}" th:classappend="${tab == 'kundli'} ? ' active'">Kundli matching</a>
+            <a th:href="@{/panchang/life-report}" th:classappend="${tab == 'life'} ? ' active'">Birth chart &amp; life</a>
+            <a th:href="@{/panchang/muhurtham}" th:classappend="${tab == 'muhurtham'} ? ' active'">Muhurtham finder</a>
+            <a th:href="@{/panchang/temples}" th:classappend="${tab == 'temples'} ? ' active'">Temples nearby</a>
+            <a th:href="@{/panchang/vastu}" th:classappend="${tab == 'vastu'} ? ' active'">Vastu</a>
+        </div>
+    </details>
+</th:block>
+
 <!-- Split out so admin pages (which have their own sidebar/head) can reuse the same nav + footer without
      the full standalone <html><head> wrapper that `page` below needs for the public marketing pages. -->
 <th:block th:fragment="header(activeNav, loggedIn, isAdmin)">
@@ -16,24 +38,7 @@
                 <a th:href="@{/admin/users}" th:classappend="${tab == 'users'} ? ' active'">Users</a>
                 <a th:href="@{/admin/messages}" th:classappend="${tab == 'messages'} ? ' active'">Alerts</a>
                 <a th:href="@{/admin/releases}" th:classappend="${tab == 'releases'} ? ' active'">App Release</a>
-                <details class="nav-menu" th:classappend="${ {'today','calendar','festivals','timings','purohits','bookings','pooja','numerology','kundli','life','muhurtham','temples','vastu'}.contains(tab)} ? ' active'">
-                    <summary>Panchang</summary>
-                    <div class="nav-menu-list">
-                        <a th:href="@{/admin/today}" th:classappend="${tab == 'today'} ? ' active'">Today</a>
-                        <a th:href="@{/admin/calendar}" th:classappend="${tab == 'calendar'} ? ' active'">Calendar</a>
-                        <a th:href="@{/admin/festivals}" th:classappend="${tab == 'festivals'} ? ' active'">Festivals</a>
-                        <a th:href="@{/admin/timings}" th:classappend="${tab == 'timings'} ? ' active'">Good Times</a>
-                        <a th:href="@{/admin/purohits}" th:classappend="${tab == 'purohits'} ? ' active'">Purohits</a>
-                        <a th:href="@{/admin/bookings}" th:classappend="${tab == 'bookings'} ? ' active'">Bookings</a>
-                        <a th:href="@{/admin/pooja}" th:classappend="${tab == 'pooja'} ? ' active'">Pooja guides</a>
-                        <a th:href="@{/admin/numerology}" th:classappend="${tab == 'numerology'} ? ' active'">Numerology</a>
-                        <a th:href="@{/admin/kundli}" th:classappend="${tab == 'kundli'} ? ' active'">Kundli matching</a>
-                        <a th:href="@{/admin/life-report}" th:classappend="${tab == 'life'} ? ' active'">Birth chart &amp; life</a>
-                        <a th:href="@{/admin/muhurtham}" th:classappend="${tab == 'muhurtham'} ? ' active'">Muhurtham finder</a>
-                        <a th:href="@{/admin/temples}" th:classappend="${tab == 'temples'} ? ' active'">Temples nearby</a>
-                        <a th:href="@{/admin/vastu}" th:classappend="${tab == 'vastu'} ? ' active'">Vastu</a>
-                    </div>
-                </details>
+                <th:block th:replace="~{public/fragments/site :: panchangMenu(true)}"></th:block>
                 <details class="nav-menu">
                     <summary>Website</summary>
                     <div class="nav-menu-list">
@@ -55,6 +60,7 @@
             <nav class="site-nav" id="siteNav" th:unless="${activeNav == 'admin'}">
                 <a th:href="@{/}" th:classappend="${activeNav == 'home'} ? ' active'">Home</a>
                 <a th:if="${isAdmin}" th:href="@{/admin/dashboard}">Dashboard</a>
+                <th:block th:if="${loggedIn}"><th:block th:replace="~{public/fragments/site :: panchangMenu(false)}"></th:block></th:block>
                 <a th:href="@{/download}" th:classappend="${activeNav == 'download'} ? ' active'">Apk Downloads</a>
                 <a th:href="@{/features}" th:classappend="${activeNav == 'features'} ? ' active'">Daily Files</a>
                 <a th:href="@{/about}" th:classappend="${activeNav == 'about'} ? ' active'">About</a>
