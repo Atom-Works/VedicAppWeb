@@ -26,7 +26,6 @@
                     <span th:if="${u.blocked}" class="tag tag-bad" th:title="${u.blockReason}">Blocked</span>
                     <span th:unless="${u.blocked}" class="tag tag-good">Active</span>
                 </dd>
-                <dt>Premium until</dt><dd th:text="${@adminFmt.date(u.premiumUntil)}"></dd>
             </dl>
         </section>
 

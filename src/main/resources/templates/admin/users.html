@@ -5,7 +5,7 @@
 <section>
     <header class="admin-header">
         <h1>Users</h1>
-        <p class="admin-sub">Block an account, or grant/clear premium. Both take effect the next time that device talks to the server — no app update needed. Click a user to see their full history.</p>
+        <p class="admin-sub">Block or unblock an account. It takes effect the next time that device talks to the server — no app update needed. Click a user to see their full history.</p>
     </header>
 
     <form class="admin-search" method="get" th:action="@{/admin/users}">
@@ -15,7 +15,7 @@
 
     <table class="admin-table admin-table-wide">
         <thead>
-        <tr><th>User</th><th>Registered date</th><th>Last seen</th><th>Free</th><th>Subscribe</th><th>Actions</th></tr>
+        <tr><th>User</th><th>Registered date</th><th>Last seen</th><th>Actions</th></tr>
         </thead>
         <tbody>
         <tr th:each="u : ${users}" class="user-row" th:attr="data-href=@{'/admin/users/' + ${u.uid}}">
@@ -28,23 +28,6 @@
             </td>
             <td th:text="${@adminFmt.date(u.createdAt)}"></td>
             <td th:text="${@adminFmt.date(u.lastSeenAt)}"></td>
-            <td th:with="premiumOn=${u.premiumUntil != null and u.premiumUntil > T(java.lang.System).currentTimeMillis()}" class="no-row-click">
-                <form method="post" th:id="'premForm-' + ${u.uid}" th:action="@{'/admin/users/' + ${u.uid} + '/premium'}">
-                    <input type="hidden" name="days" th:id="'premDays-' + ${u.uid}" th:value="${premiumOn} ? 0 : 30"/>
-                </form>
-                <label class="toggle-switch">
-                    <input type="checkbox" th:checked="${!premiumOn}"
-                           th:attr="onchange=|setPremium('${u.uid}', false)|"/>
-                    <span class="toggle-slider"></span>
-                </label>
-            </td>
-            <td th:with="premiumOn=${u.premiumUntil != null and u.premiumUntil > T(java.lang.System).currentTimeMillis()}" class="no-row-click">
-                <label class="toggle-switch">
-                    <input type="checkbox" th:checked="${premiumOn}"
-                           th:attr="onchange=|setPremium('${u.uid}', true)|"/>
-                    <span class="toggle-slider"></span>
-                </label>
-            </td>
             <td class="no-row-click">
                 <form method="post" th:action="@{'/admin/users/' + ${u.uid} + (${u.blocked} ? '/unblock' : '/block')}" class="toggle-row">
                     <label class="toggle-switch toggle-danger">
@@ -56,15 +39,11 @@
                 </form>
             </td>
         </tr>
-        <tr th:if="${users.isEmpty()}"><td colspan="6" class="empty">No matching users.</td></tr>
+        <tr th:if="${users.isEmpty()}"><td colspan="4" class="empty">No matching users.</td></tr>
         </tbody>
     </table>
 
     <script th:inline="javascript">
-        function setPremium(uid, on) {
-            document.getElementById('premDays-' + uid).value = on ? 30 : 0;
-            document.getElementById('premForm-' + uid).submit();
-        }
         document.querySelectorAll('.user-row').forEach(function (row) {
             row.addEventListener('click', function (e) {
                 if (e.target.closest('.no-row-click')) return;

@@ -34,11 +34,6 @@
             <p class="stat-label">APK downloads (7 days)</p>
             <p class="stat-value" th:text="${downloads7d}"></p>
         </div>
-        <div class="stat-card stat-good">
-            <div class="stat-icon">&#11088;</div>
-            <p class="stat-label">Premium</p>
-            <p class="stat-value" th:text="${premiumUsers}"></p>
-        </div>
         <div class="stat-card stat-bad">
             <div class="stat-icon">&#128683;</div>
             <p class="stat-label">Blocked</p>
@@ -85,17 +80,6 @@
                     <div class="view-bar" th:style="'height:' + ${d.views == 0 ? 2 : (10 + d.views)} + 'px'" th:title="${d.views} + ' views'"></div>
                     <span class="view-bar-label" th:text="${#temporals.format(d.day, 'd MMM')}"></span>
                 </div>
-            </div>
-        </div>
-        <div class="panel" style="flex: 0.7; min-width: 240px;">
-            <div class="panel-head"><h2>Premium vs free</h2></div>
-            <div class="donut-chart"
-                 th:style="'background: conic-gradient(var(--good) 0 ' + ${premiumPct} + '%, var(--border) ' + ${premiumPct} + '% 100%)'">
-                <div class="donut-hole"><span th:text="${premiumPct} + '%'"></span><small>Premium</small></div>
-            </div>
-            <div class="donut-legend">
-                <span><span class="donut-legend-dot" style="background: var(--good)"></span>Premium</span>
-                <span><span class="donut-legend-dot" style="background: var(--border)"></span>Free</span>
             </div>
         </div>
         <div class="panel">

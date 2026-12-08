@@ -65,9 +65,6 @@ class SecurityConfig {
     fun apiSecurity(http: HttpSecurity): SecurityFilterChain {
         http.securityMatcher("/api/**")
             .authorizeHttpRequests {
-                // Which premium features are switched on is not account-specific or secret: the app
-                // needs to read it before anyone signs in, so a disabled feature is never shown even briefly.
-                it.requestMatchers("/api/v1/features").permitAll()
                 it.anyRequest().authenticated()
             }
             .oauth2ResourceServer { it.jwt { } }

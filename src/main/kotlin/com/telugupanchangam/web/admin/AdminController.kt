@@ -36,7 +36,7 @@ import java.time.ZonedDateTime
 import java.time.format.DateTimeParseException
 
 /**
- * The whole admin dashboard: user/subscriber management, messaging, and every panchangam view
+ * The whole admin dashboard: user management, messaging, and every panchangam view
  * (Today, Calendar, Festivals, Good Times) that used to be public pages. There is no public site any
  * more — this is the only place any of it is shown, reachable only after the login
  * [com.telugupanchangam.web.security.SecurityConfig] puts in front of every admin path.
@@ -48,7 +48,6 @@ import java.time.format.DateTimeParseException
 class AdminController(
     private val accounts: AccountService,
     private val messages: MessageService,
-    private val features: FeatureFlagService,
     private val panchang: PanchangService,
     private val profileImages: ProfileImageService,
     private val downloadLogs: DownloadLogService
@@ -97,14 +96,6 @@ class AdminController(
     @PostMapping("/admin/users/{uid}/unblock")
     fun unblock(@PathVariable uid: String): String {
         accounts.setBlocked(uid, false, null)
-        return "redirect:/admin/users"
-    }
-
-    /** [days] 0 clears premium immediately. */
-    @PostMapping("/admin/users/{uid}/premium")
-    fun setPremium(@PathVariable uid: String, @RequestParam days: Int): String {
-        val until = if (days <= 0) null else Instant.now().plusSeconds(days * 86_400L).toEpochMilli()
-        accounts.setPremiumUntil(uid, until)
         return "redirect:/admin/users"
     }
 
@@ -169,24 +160,6 @@ class AdminController(
     fun deleteNotificationLogsBulk(@RequestParam(required = false) ids: List<Long>?): String {
         messages.deleteMany(ids.orEmpty())
         return "redirect:/admin/messages"
-    }
-
-    @GetMapping("/admin/subscribers")
-    fun subscribers(model: Model): String {
-        val users = accounts.list(null)
-        val now = System.currentTimeMillis()
-        val enabled = features.all()
-        model.addAttribute("tab", "subscribers")
-        model.addAttribute("activeSubscribers", users.count { (it.premiumUntil ?: 0) > now })
-        model.addAttribute("features", PREMIUM_FEATURES.map { it to (enabled[it.key] ?: true) })
-        return "admin/subscribers"
-    }
-
-    /** Turns one premium feature on/off for every subscriber at once — a kill switch, separate from any one user's own premium status. */
-    @PostMapping("/admin/subscribers/feature")
-    fun setFeature(@RequestParam key: String, @RequestParam enabled: Boolean): String {
-        features.setEnabled(key, enabled)
-        return "redirect:/admin/subscribers"
     }
 
     // ---- panchangam views, moved in from the old public site --------------------------------------

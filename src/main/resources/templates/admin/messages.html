@@ -5,7 +5,7 @@
 <section>
     <header class="admin-header">
         <h1>Alerts</h1>
-        <p class="admin-sub">Send a reminder or announcement — by email, or only to the bell icon — to everyone, just premium or free users, or one person.</p>
+        <p class="admin-sub">Send a reminder or announcement — by email, or only to the bell icon — to everyone or one person.</p>
     </header>
 
     <p class="banner banner-good" th:if="${inAppPushed != null and inAppPushed}">Sent. It is now in the bell on the website and the Android app.</p>
@@ -28,8 +28,6 @@
                     <select name="target" id="inAppTarget" required="required">
                         <option value="" selected="selected" disabled="disabled">Choose who gets it…</option>
                         <option value="ALL">Everyone</option>
-                        <option value="PREMIUM">Premium users</option>
-                        <option value="FREE">Free users</option>
                         <option value="ONE">One user…</option>
                     </select>
                 </label>
@@ -50,8 +48,6 @@
                     <select name="target" id="target" required="required">
                         <option value="" selected="selected" disabled="disabled">Choose who gets it…</option>
                         <option value="ALL">Everyone</option>
-                        <option value="PREMIUM">Premium users</option>
-                        <option value="FREE">Free users</option>
                         <option value="ONE">One user…</option>
                     </select>
                 </label>

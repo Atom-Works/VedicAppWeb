@@ -37,14 +37,10 @@ class DashboardController(
         val users = accounts.list(null)
         // Recent downloads only stores the Firebase uid; show the email people actually recognise instead.
         model.addAttribute("uidToEmail", users.associate { it.uid to (it.email ?: it.uid) })
-        val premiumCount = users.count { it.premiumUntil != null && it.premiumUntil > System.currentTimeMillis() }
         model.addAttribute("totalUsers", users.size)
-        model.addAttribute("premiumUsers", premiumCount)
         model.addAttribute("blockedUsers", users.count { it.blocked })
         model.addAttribute("recentUsers", users.take(8))
         model.addAttribute("recentMessages", messages.history(5))
-        // Whole numbers only — rounding to one decimal on a handful of users (e.g. 1/3) reads as false precision.
-        model.addAttribute("premiumPct", if (users.isEmpty()) 0 else (premiumCount * 100 / users.size))
         val downloadsByVersion = downloadLogs.perVersion()
         model.addAttribute("downloadsByVersion", downloadsByVersion)
         model.addAttribute("maxVersionDownloads", downloadsByVersion.maxOfOrNull { it.downloads } ?: 1)
