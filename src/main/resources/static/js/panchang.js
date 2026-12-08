@@ -7,6 +7,20 @@ document.querySelectorAll('[data-goto]').forEach(function (input) {
     });
 });
 
+// The city box: pick all the text on click, and fetch the city names the first time it is used.
+document.querySelectorAll('[data-cities]').forEach(function (input) {
+    var asked = false;
+    input.addEventListener('focus', function () {
+        input.select();
+        if (asked) return;
+        asked = true;
+        fetch('/panchang/cities').then(function (r) { return r.json(); }).then(function (names) {
+            var list = document.getElementById(input.getAttribute('list'));
+            names.forEach(function (name) { list.appendChild(new Option(name, name)); });
+        }).catch(function () { asked = false; });
+    });
+});
+
 // A search box that hides the items which do not contain the typed words.
 document.querySelectorAll('[data-filter]').forEach(function (box) {
     box.addEventListener('input', function () {

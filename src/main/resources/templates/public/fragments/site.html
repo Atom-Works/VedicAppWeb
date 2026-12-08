@@ -5,21 +5,21 @@
 <!-- The Panchang drop-down, shared by the admin menu and the signed-in user's menu. -->
 <th:block th:if="false">
     <details th:fragment="panchangMenu(isAdmin)" class="nav-menu" th:classappend="${ {'today','calendar','festivals','timings','purohits','bookings','pooja','numerology','kundli','life','muhurtham','temples','vastu'}.contains(tab)} ? ' active'">
-        <summary>Panchang</summary>
+        <summary th:text="${ui.say('Panchang', 'పంచాంగం')}">Panchang</summary>
         <div class="nav-menu-list">
-            <a th:href="@{/panchang/today}" th:classappend="${tab == 'today'} ? ' active'">Today</a>
-            <a th:href="@{/panchang/calendar}" th:classappend="${tab == 'calendar'} ? ' active'">Calendar</a>
-            <a th:href="@{/panchang/festivals}" th:classappend="${tab == 'festivals'} ? ' active'">Festivals</a>
-            <a th:href="@{/panchang/timings}" th:classappend="${tab == 'timings'} ? ' active'">Good Times</a>
+            <a th:href="@{/panchang/today}" th:classappend="${tab == 'today'} ? ' active'" th:text="${ui.say('Today', 'ఈరోజు')}">Today</a>
+            <a th:href="@{/panchang/calendar}" th:classappend="${tab == 'calendar'} ? ' active'" th:text="${ui.say('Calendar', 'క్యాలెండర్')}">Calendar</a>
+            <a th:href="@{/panchang/festivals}" th:classappend="${tab == 'festivals'} ? ' active'" th:text="${ui.say('Festivals', 'పండుగలు')}">Festivals</a>
+            <a th:href="@{/panchang/timings}" th:classappend="${tab == 'timings'} ? ' active'" th:text="${ui.say('Good Times', 'శుభ సమయాలు')}">Good Times</a>
             <a th:if="${isAdmin}" th:href="@{/admin/purohits}" th:classappend="${tab == 'purohits'} ? ' active'">Purohits</a>
             <a th:if="${isAdmin}" th:href="@{/admin/bookings}" th:classappend="${tab == 'bookings'} ? ' active'">Bookings</a>
-            <a th:href="@{/panchang/pooja}" th:classappend="${tab == 'pooja'} ? ' active'">Pooja guides</a>
-            <a th:href="@{/panchang/numerology}" th:classappend="${tab == 'numerology'} ? ' active'">Numerology</a>
-            <a th:href="@{/panchang/kundli}" th:classappend="${tab == 'kundli'} ? ' active'">Kundli matching</a>
-            <a th:href="@{/panchang/life-report}" th:classappend="${tab == 'life'} ? ' active'">Birth chart &amp; life</a>
-            <a th:href="@{/panchang/muhurtham}" th:classappend="${tab == 'muhurtham'} ? ' active'">Muhurtham finder</a>
-            <a th:href="@{/panchang/temples}" th:classappend="${tab == 'temples'} ? ' active'">Temples nearby</a>
-            <a th:href="@{/panchang/vastu}" th:classappend="${tab == 'vastu'} ? ' active'">Vastu</a>
+            <a th:href="@{/panchang/pooja}" th:classappend="${tab == 'pooja'} ? ' active'" th:text="${ui.say('Pooja guides', 'పూజా విధానాలు')}">Pooja guides</a>
+            <a th:href="@{/panchang/numerology}" th:classappend="${tab == 'numerology'} ? ' active'" th:text="${ui.say('Numerology', 'సంఖ్యా శాస్త్రం')}">Numerology</a>
+            <a th:href="@{/panchang/kundli}" th:classappend="${tab == 'kundli'} ? ' active'" th:text="${ui.say('Kundli matching', 'జాతక పొంతన')}">Kundli matching</a>
+            <a th:href="@{/panchang/life-report}" th:classappend="${tab == 'life'} ? ' active'" th:text="${ui.say('Birth chart & life', 'జన్మ కుండలి')}">Birth chart &amp; life</a>
+            <a th:href="@{/panchang/muhurtham}" th:classappend="${tab == 'muhurtham'} ? ' active'" th:text="${ui.say('Muhurtham finder', 'ముహూర్తం')}">Muhurtham finder</a>
+            <a th:href="@{/panchang/temples}" th:classappend="${tab == 'temples'} ? ' active'" th:text="${ui.say('Temples nearby', 'దగ్గరలోని గుళ్లు')}">Temples nearby</a>
+            <a th:href="@{/panchang/vastu}" th:classappend="${tab == 'vastu'} ? ' active'" th:text="${ui.say('Vastu', 'వాస్తు')}">Vastu</a>
         </div>
     </details>
 </th:block>

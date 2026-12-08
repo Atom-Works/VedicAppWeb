@@ -1,8 +1,11 @@
 package com.telugupanchangam.web
 
+import com.telugupanchangam.web.admin.PoojaService
 import com.telugupanchangam.web.admin.TempleService
+import jakarta.servlet.http.Cookie
 import org.hamcrest.Matchers.containsString
 import org.hamcrest.Matchers.not
+import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.context.SpringBootTest
@@ -14,6 +17,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.content
+import org.springframework.test.web.servlet.result.MockMvcResultMatchers.flash
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.status
 import org.springframework.test.web.servlet.setup.DefaultMockMvcBuilder
@@ -25,6 +29,7 @@ import org.springframework.web.context.WebApplicationContext
 @ActiveProfiles("dev")
 class PanchangPagesTests {
     @Autowired lateinit var context: WebApplicationContext
+    @Autowired lateinit var pooja: PoojaService
 
     /** The temple search asks a public server on the internet; tests do not. */
     @MockitoBean lateinit var temples: TempleService
@@ -75,5 +80,41 @@ class PanchangPagesTests {
         // A visitor who has not signed in sees no menu and is sent to sign in.
         mvc.perform(get("/")).andExpect(content().string(not(containsString("/panchang/"))))
         mvc.perform(get("/panchang/today")).andExpect(redirectedUrl("/login"))
+    }
+
+    @Test
+    fun `a person can choose a city and Telugu`() {
+        val mvc = MockMvcBuilders.webAppContextSetup(context).apply<DefaultMockMvcBuilder>(springSecurity()).build()
+        val person = user("some-uid").roles("USER")
+        val saved = mvc.perform(
+            post("/panchang/prefs").with(person).with(csrf()).param("city", "delhi").param("lang", "te")
+                .header("Referer", "https://vedicapp.co.in/panchang/calendar?month=2026-11")
+        ).andExpect(redirectedUrl("/panchang/calendar?month=2026-11")).andReturn().response
+        val chosen = saved.getHeaders("Set-Cookie").map { Cookie(it.substringBefore('='), it.substringAfter('=').substringBefore(';')) }
+        assertEquals(setOf("pc_city", "pc_lang"), chosen.map { it.name }.toSet())
+
+        // Every page draws in Telugu, for the chosen city.
+        listOf(
+            "/panchang/today", "/panchang/day/2026-11-08", "/panchang/calendar", "/panchang/festivals", "/panchang/timings",
+            "/panchang/pooja", "/panchang/pooja/${pooja.pujas.first().id}", "/panchang/books",
+            "/panchang/numerology?name=Rama&dob=1990-01-01", "/panchang/kundli?gn=0&gr=0&bn=3&br=1",
+            "/panchang/muhurtham?purpose=general", "/panchang/temples", "/panchang/vastu", "/panchang/life-report"
+        ).forEach { page ->
+            mvc.perform(get(page).with(person).cookie(*chosen.toTypedArray())).andExpect(status().isOk)
+                .andExpect(content().string(containsString("lang=\"te\"")))
+                .andExpect(content().string(containsString("value=\"Delhi, IN\"")))
+                .andExpect(content().string(containsString("పంచాంగం")))
+        }
+        mvc.perform(get("/panchang/today").with(person).cookie(*chosen.toTypedArray()))
+            .andExpect(content().string(containsString("ఢిల్లీ")))
+            .andExpect(content().string(containsString("రాహుకాలం")))
+        mvc.perform(get("/panchang/vastu").with(person).cookie(*chosen.toTypedArray()))
+            .andExpect(content().string(containsString("వంటగది")))
+        mvc.perform(get("/panchang/cities").with(person)).andExpect(content().string(containsString("\"Delhi, IN\"")))
+
+        // A made-up city keeps the old one, and the way back is never another website.
+        mvc.perform(
+            post("/panchang/prefs").with(person).with(csrf()).param("city", "Nowhere").header("Referer", "https://evil.example/x")
+        ).andExpect(redirectedUrl("/panchang/today")).andExpect(flash().attribute("cityError", true))
     }
 }

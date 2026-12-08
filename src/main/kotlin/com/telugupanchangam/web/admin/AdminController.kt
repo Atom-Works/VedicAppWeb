@@ -2,7 +2,6 @@ package com.telugupanchangam.web.admin
 
 import com.telugupanchangam.app.core.special.DaySpecials
 import com.telugupanchangam.app.core.ui.Fmt
-import com.telugupanchangam.engine.core.Language
 import com.telugupanchangam.engine.core.Names
 import com.telugupanchangam.web.account.AccountService
 import com.telugupanchangam.web.account.ProfileImageService
@@ -10,7 +9,6 @@ import com.telugupanchangam.web.pages.CalendarCell
 import com.telugupanchangam.web.pages.DayPageBuilder
 import com.telugupanchangam.web.pages.FestivalMonth
 import com.telugupanchangam.web.pages.FestivalRow
-import com.telugupanchangam.web.pages.Labels
 import com.telugupanchangam.web.pages.NamedNote
 import com.telugupanchangam.web.panchang.ClockFlags
 import com.telugupanchangam.web.panchang.PanchangService
@@ -23,6 +21,8 @@ import org.springframework.http.ResponseEntity
 import org.springframework.stereotype.Controller
 import org.springframework.ui.Model
 import org.springframework.web.bind.annotation.GetMapping
+import org.springframework.web.bind.annotation.ModelAttribute
+import com.telugupanchangam.web.pages.Ui
 import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.RequestParam
@@ -40,8 +40,7 @@ import java.time.format.DateTimeParseException
  * more — this is the only place any of it is shown, reachable only after the login
  * [com.telugupanchangam.web.security.SecurityConfig] puts in front of every admin path.
  *
- * The panchangam views are fixed to Hyderabad / Surya Siddhanta / English — an internal reference,
- * not a per-visitor page — since the one visitor who matters here is you.
+ * The panchangam views (under /panchang) follow the visitor's chosen city and language, see [Ui].
  */
 @Controller
 class AdminController(
@@ -51,12 +50,9 @@ class AdminController(
     private val profileImages: ProfileImageService,
     private val downloadLogs: DownloadLogService
 ) {
-    private val place = Place.Hyderabad
     private val flags = ClockFlags()
-    private val lang = Language.ENGLISH
-    private val labels = Labels(lang)
 
-    private fun today(): LocalDate = LocalDate.now(place.zone)
+    private fun today(place: Place): LocalDate = LocalDate.now(place.zone)
 
     // Overview used to be its own thin page; it's now a section of Dashboard, which is where everything
     // it showed (user counts, recently seen, recent messages) already lives or has been added.
@@ -158,16 +154,18 @@ class AdminController(
     // ---- panchangam views, moved in from the old public site --------------------------------------
 
     @GetMapping("/panchang/today")
-    fun todayPage(model: Model) = dayPage(today(), model)
+    fun todayPage(@ModelAttribute(name = "ui", binding = false) ui: Ui, model: Model) = dayPage(today(ui.place), ui, model)
 
     @GetMapping("/panchang/day/{date}")
-    fun dayPage(@PathVariable date: String, model: Model) = dayPage(parseDate(date), model)
+    fun dayPage(@PathVariable date: String, @ModelAttribute(name = "ui", binding = false) ui: Ui, model: Model) = dayPage(parseDate(date), ui, model)
 
-    private fun dayPage(date: LocalDate, model: Model): String {
+    private fun dayPage(date: LocalDate, ui: Ui, model: Model): String {
+        val place = ui.place
+        val lang = ui.lang
         val p = panchang.day(place, date, flags)
         val festivals = panchang.festivals(place, YearMonth.from(date), flags)[date].orEmpty()
-        val builder = DayPageBuilder(p, lang, labels)
-        val isToday = date == today()
+        val builder = DayPageBuilder(p, lang, ui.s)
+        val isToday = date == today(place)
         model.addAttribute("tab", "today")
         model.addAttribute("isToday", isToday)
         model.addAttribute("hero", builder.hero(festivals))
@@ -182,15 +180,17 @@ class AdminController(
         model.addAttribute("minDate", PanchangService.SUPPORTED_DATES.start.toString())
         model.addAttribute("maxDate", PanchangService.SUPPORTED_DATES.endInclusive.toString())
         model.addAttribute("special", DaySpecials.of(p, lang))
-        model.addAttribute("festivals", festivals.map { NamedNote(it.name(lang), it.noteEn) })
-        model.addAttribute("nextDays", if (isToday) nextSpecialDays(date) else emptyList<com.telugupanchangam.web.pages.NextDay>())
+        model.addAttribute("festivals", festivals.map { NamedNote(it.name(lang), if (ui.te && it.noteTe.isNotBlank()) it.noteTe else it.noteEn) })
+        model.addAttribute("nextDays", if (isToday) nextSpecialDays(date, ui) else emptyList<com.telugupanchangam.web.pages.NextDay>())
         model.addAttribute("prevIso", neighbour(date.minusDays(1)))
         model.addAttribute("nextIso", neighbour(date.plusDays(1)))
         return "admin/day"
     }
 
     /** The next Amavasya, Pournami, Ekadashi, Sankashti and Pradosham. Three months always hold one of each. */
-    private fun nextSpecialDays(from: LocalDate): List<com.telugupanchangam.web.pages.NextDay> {
+    private fun nextSpecialDays(from: LocalDate, ui: Ui): List<com.telugupanchangam.web.pages.NextDay> {
+        val place = ui.place
+        val lang = ui.lang
         val ahead = (0L..2L).flatMap { panchang.observances(place, YearMonth.from(from).plusMonths(it), flags).entries }
             .filter { !it.key.isBefore(from) }
             .sortedBy { it.key }
@@ -202,8 +202,10 @@ class AdminController(
     }
 
     @GetMapping("/panchang/calendar")
-    fun calendar(@RequestParam(required = false) month: String?, model: Model): String {
-        val now = today()
+    fun calendar(@RequestParam(required = false) month: String?, @ModelAttribute(name = "ui", binding = false) ui: Ui, model: Model): String {
+        val place = ui.place
+        val lang = ui.lang
+        val now = today(place)
         val ym = month?.let(::parseMonth) ?: YearMonth.from(now)
         val festivals = panchang.festivals(place, ym, flags)
         val observances = panchang.observances(place, ym, flags)
@@ -215,13 +217,13 @@ class AdminController(
                 d, date.toString(), Names.tithi(p.tithiAtSunrise, lang), Names.nakshatra(p.nakshatraAtSunrise, lang),
                 festivals[date].orEmpty().map { it.name(lang) }, date == now,
                 listOf("pournami", "amavasya", "ekadashi").firstOrNull { it in categories }.orEmpty(),
-                labels.weekdaysShort[date.dayOfWeek.value % 7]
+                ui.s.weekdaysShort[date.dayOfWeek.value % 7]
             )
         }
         model.addAttribute("tab", "calendar")
         model.addAttribute("heading", Fmt.monthYear(ym, lang))
         model.addAttribute("month", ym.toString())
-        model.addAttribute("weekdays", labels.weekdaysShort)
+        model.addAttribute("weekdays", ui.s.weekdaysShort)
         model.addAttribute("cells", cells)
         // Empty boxes before the 1st, in a week that starts on Sunday.
         model.addAttribute("blanks", (1..ym.atDay(1).dayOfWeek.value % 7).toList())
@@ -231,8 +233,10 @@ class AdminController(
     }
 
     @GetMapping("/panchang/festivals")
-    fun festivals(@RequestParam(required = false) year: Int?, model: Model): String {
-        val now = today()
+    fun festivals(@RequestParam(required = false) year: Int?, @ModelAttribute(name = "ui", binding = false) ui: Ui, model: Model): String {
+        val place = ui.place
+        val lang = ui.lang
+        val now = today(place)
         val y = year ?: now.year
         if (y !in SUPPORTED_YEARS) notFound()
         val months = (1..12).map { m ->
@@ -242,7 +246,7 @@ class AdminController(
                 panchang.festivals(place, ym, flags).map { (date, rules) ->
                     FestivalRow(
                         date.toString(), Fmt.dateShort(date, lang), Names.vara(date.dayOfWeek.value % 7, lang),
-                        rules.map { NamedNote(it.name(lang), it.noteEn) },
+                        rules.map { NamedNote(it.name(lang), if (ui.te && it.noteTe.isNotBlank()) it.noteTe else it.noteEn) },
                         date.isBefore(now)
                     )
                 }
@@ -257,14 +261,16 @@ class AdminController(
     }
 
     @GetMapping("/panchang/timings")
-    fun timings(@RequestParam(required = false) date: String?, model: Model): String {
+    fun timings(@RequestParam(required = false) date: String?, @ModelAttribute(name = "ui", binding = false) ui: Ui, model: Model): String {
+        val place = ui.place
+        val lang = ui.lang
         val now = ZonedDateTime.now(place.zone)
         val d = date?.takeIf { it.isNotBlank() }?.let(::parseDate) ?: now.toLocalDate()
         val p = panchang.day(place, d, flags)
         model.addAttribute("tab", "timings")
         model.addAttribute("heading", Fmt.dateLong(d, lang))
         model.addAttribute("iso", d.toString())
-        model.addAttribute("groups", DayPageBuilder(p, lang, labels).slotGroups(now))
+        model.addAttribute("groups", DayPageBuilder(p, lang, ui.s).slotGroups(now))
         return "admin/timings"
     }
 

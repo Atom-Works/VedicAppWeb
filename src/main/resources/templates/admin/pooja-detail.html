@@ -1,38 +1,38 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" th:replace="~{admin/fragments/shell :: page(title=~{::title}, content=~{::section})}">
-<head><title th:text="${puja.name}">Pooja</title></head>
+<head><title th:text="${ui.te} ? ${puja.nameTe} : ${puja.name}">Pooja</title></head>
 <body>
 <section class="pc">
     <div class="pc-head">
         <div>
-            <h1 th:text="${puja.name}"></h1>
-            <p class="pc-muted" th:text="${puja.whenText}"></p>
+            <h1 th:text="${ui.te} ? ${puja.nameTe} : ${puja.name}"></h1>
+            <p class="pc-muted" th:text="${ui.te} ? ${puja.whenTe} : ${puja.whenText}"></p>
         </div>
-        <div class="pc-actions"><a class="pc-btn" th:href="@{/panchang/pooja}">&larr; All pooja guides</a></div>
+        <div class="pc-actions"><a class="pc-btn" th:href="@{/panchang/pooja}" th:text="'← ' + ${ui.say('All pooja guides', 'అన్ని పూజా విధానాలు')}">&larr; All pooja guides</a></div>
     </div>
 
     <div class="pc-card" th:if="${!#strings.isEmpty(puja.mantra)}">
-        <h2>Mantra / shloka</h2>
+        <h2 th:text="${ui.say('Mantra / shloka', 'మంత్రం / శ్లోకం')}">Mantra / shloka</h2>
         <p class="pc-mantra" th:text="${puja.mantra}"></p>
     </div>
 
     <div class="pc-grid">
         <div class="pc-card" th:if="${!puja.items.isEmpty()}">
-            <h2>What you need</h2>
-            <ul class="pc-text"><li th:each="it : ${puja.items}" th:text="${it}"></li></ul>
+            <h2 th:text="${ui.say('What you need', 'కావాల్సినవి')}">What you need</h2>
+            <ul class="pc-text"><li th:each="it : ${ui.te} ? ${puja.itemsTe} : ${puja.items}" th:text="${it}"></li></ul>
         </div>
         <div class="pc-card" th:if="${!puja.steps.isEmpty()}">
-            <h2>Steps</h2>
-            <ol class="pc-text"><li th:each="s : ${puja.steps}" th:text="${s}"></li></ol>
+            <h2 th:text="${ui.say('Steps', 'విధానం')}">Steps</h2>
+            <ol class="pc-text"><li th:each="s : ${ui.te} ? ${puja.stepsTe} : ${puja.steps}" th:text="${s}"></li></ol>
         </div>
     </div>
 
     <div class="pc-card" th:each="m : ${puja.mantras}">
-        <h2 th:text="${m.title}"></h2>
+        <h2 th:text="${ui.te} ? ${m.titleTe} : ${m.title}"></h2>
         <p class="pc-mantra" th:text="${m.text}"></p>
     </div>
 
-    <p class="pc-muted">A general guide only. It varies with family tradition; consult a priest for important pujas.</p>
+    <p class="pc-muted" th:text="${ui.say('A general guide only. It varies with family tradition; consult a priest for important pujas.', 'ఇది సాధారణ మార్గదర్శి మాత్రమే. కుటుంబ ఆచారాన్ని బట్టి మారుతుంది; ముఖ్య పూజలకు పురోహితుని సంప్రదించండి.')}">A general guide only. It varies with family tradition; consult a priest for important pujas.</p>
 </section>
 </body>
 </html>

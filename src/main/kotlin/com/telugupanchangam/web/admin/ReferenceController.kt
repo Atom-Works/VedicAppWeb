@@ -1,9 +1,11 @@
 package com.telugupanchangam.web.admin
 
-import com.telugupanchangam.web.panchang.Place
 import org.springframework.stereotype.Controller
 import org.springframework.ui.Model
 import org.springframework.web.bind.annotation.GetMapping
+import org.springframework.web.bind.annotation.ModelAttribute
+import com.telugupanchangam.web.pages.Ui
+import com.telugupanchangam.app.feature.services.vastu.VastuZones
 import org.springframework.web.bind.annotation.RequestParam
 
 @Controller
@@ -11,11 +13,12 @@ class ReferenceController(private val temples: TempleService, private val vastu:
     @GetMapping("/panchang/temples")
     fun temples(
         @RequestParam(required = false) lat: Double?, @RequestParam(required = false) lon: Double?,
-        @RequestParam(defaultValue = "15") radiusKm: Int, model: Model
+        @RequestParam(defaultValue = "15") radiusKm: Int,
+        @ModelAttribute(name = "ui", binding = false) ui: Ui, model: Model
     ): String {
-        // Hyderabad by default, same as every other reference page on this dashboard.
-        val useLat = lat ?: Place.Hyderabad.latitude
-        val useLon = lon ?: Place.Hyderabad.longitude
+        // The chosen city, unless a point was typed in.
+        val useLat = lat ?: ui.place.latitude
+        val useLon = lon ?: ui.place.longitude
         model.addAttribute("tab", "temples")
         model.addAttribute("lat", useLat)
         model.addAttribute("lon", useLon)
@@ -27,9 +30,12 @@ class ReferenceController(private val temples: TempleService, private val vastu:
     }
 
     @GetMapping("/panchang/vastu")
-    fun vastu(model: Model): String {
+    fun vastu(@ModelAttribute(name = "ui", binding = false) ui: Ui, model: Model): String {
         model.addAttribute("tab", "vastu")
-        model.addAttribute("zones", vastu.zones)
+        // Telugu direction advice is the app's own text.
+        val zones = if (!ui.te) vastu.zones.map { it.title to it.text }
+        else VastuZones.guidance.values.map { it.titleTe to it.te.replace("\n", " ") }
+        model.addAttribute("zones", zones)
         model.addAttribute("rules", vastu.roomRules)
         return "admin/vastu"
     }

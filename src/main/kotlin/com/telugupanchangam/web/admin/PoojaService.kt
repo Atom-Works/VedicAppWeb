@@ -29,7 +29,7 @@ data class Puja(
     val steps: List<String> get() = stepsEn.ifEmpty { stepsTe }
 }
 
-data class BookGroup(val name: String, val books: List<BookEntry>)
+data class BookGroup(val name: String, val nameTe: String, val books: List<BookEntry>)
 @Serializable private data class RawBookGroup(val group: String, val te: String = "", val books: List<BookEntry>)
 @Serializable data class BookEntry(val id: String, val en: String, val te: String)
 
@@ -49,7 +49,7 @@ class PoojaService {
     val bookGroups: List<BookGroup> by lazy {
         runCatching {
             json.decodeFromString<List<RawBookGroup>>(ClassPathResource("shared/books.json").inputStream.bufferedReader(Charsets.UTF_8).readText())
-                .map { BookGroup(it.group, it.books) }
+                .map { BookGroup(it.group, it.te.ifBlank { it.group }, it.books) }
         }.onFailure { log.error("Could not load shared/books.json", it) }.getOrDefault(emptyList())
     }
 

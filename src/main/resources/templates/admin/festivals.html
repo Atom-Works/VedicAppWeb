@@ -1,17 +1,17 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" th:replace="~{admin/fragments/shell :: page(title=~{::title}, content=~{::section})}">
-<head><title th:text="'Festivals ' + ${year}">Festivals</title></head>
+<head><title th:text="${ui.s.festivals} + ' ' + ${year}">Festivals</title></head>
 <body>
 <section class="pc">
     <div class="pc-head">
         <div>
-            <h1 th:text="'Festivals ' + ${year}"></h1>
-            <p class="pc-muted">Click a date to see its panchangam. Past dates are faded.</p>
+            <h1 th:text="${ui.s.festivals} + ' ' + ${year}"></h1>
+            <p class="pc-muted" th:text="${ui.say('Click a date to see its panchangam. Past dates are faded.', 'పంచాంగం కోసం తేదీని నొక్కండి. గడిచిన తేదీలు లేతగా ఉంటాయి.')}">Click a date to see its panchangam. Past dates are faded.</p>
         </div>
         <div class="pc-actions">
             <a class="pc-btn" th:if="${prevYear}" th:href="@{/panchang/festivals(year=${prevYear})}" th:text="'&larr; ' + ${prevYear}"></a>
             <a class="pc-btn" th:if="${nextYear}" th:href="@{/panchang/festivals(year=${nextYear})}" th:text="${nextYear} + ' &rarr;'"></a>
-            <input type="search" placeholder="Search festivals" data-filter=".pc-festival-row" aria-label="Search festivals"/>
+            <input type="search" th:attr="placeholder=${ui.say('Search festivals', 'పండుగ వెతకండి')}, aria-label=${ui.say('Search festivals', 'పండుగ వెతకండి')}" data-filter=".pc-festival-row"/>
         </div>
     </div>
 

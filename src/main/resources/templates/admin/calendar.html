@@ -1,18 +1,18 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" th:replace="~{admin/fragments/shell :: page(title=~{::title}, content=~{::section})}">
-<head><title th:text="'Calendar · ' + ${heading}">Calendar</title></head>
+<head><title th:text="${ui.s.calendar} + ' · ' + ${heading}">Calendar</title></head>
 <body>
 <section class="pc">
     <div class="pc-head">
         <div>
             <h1 th:text="${heading}"></h1>
-            <p class="pc-muted">Hyderabad, Surya Siddhanta. Click a day to see its full panchangam.</p>
+            <p class="pc-muted" th:text="${ui.city} + ', ' + ${ui.say('Surya Siddhanta', 'సూర్య సిద్ధాంతం')} + '. ' + ${ui.say('Click a day to see its full panchangam.', 'పూర్తి పంచాంగం కోసం ఒక రోజును నొక్కండి.')}"></p>
         </div>
         <div class="pc-actions">
-            <a class="pc-btn" th:if="${prevMonth}" th:href="@{/panchang/calendar(month=${prevMonth})}" aria-label="Previous month">&larr;</a>
-            <input type="month" th:value="${month}" data-goto="/panchang/calendar?month=" aria-label="Choose a month"/>
-            <a class="pc-btn" th:if="${nextMonth}" th:href="@{/panchang/calendar(month=${nextMonth})}" aria-label="Next month">&rarr;</a>
-            <a class="pc-btn" th:href="@{/panchang/calendar}">This month</a>
+            <a class="pc-btn" th:if="${prevMonth}" th:href="@{/panchang/calendar(month=${prevMonth})}" th:attr="aria-label=${ui.say('Previous month', 'ముందు నెల')}">&larr;</a>
+            <input type="month" th:value="${month}" data-goto="/panchang/calendar?month=" th:attr="aria-label=${ui.say('Choose a month', 'నెల ఎంచుకోండి')}"/>
+            <a class="pc-btn" th:if="${nextMonth}" th:href="@{/panchang/calendar(month=${nextMonth})}" th:attr="aria-label=${ui.say('Next month', 'తరువాత నెల')}">&rarr;</a>
+            <a class="pc-btn" th:href="@{/panchang/calendar}" th:text="${ui.say('This month', 'ఈ నెల')}">This month</a>
         </div>
     </div>
 
@@ -30,10 +30,10 @@
             </a>
         </div>
         <div class="pc-legend">
-            <span><i class="pc-today"></i>Today</span>
-            <span><i class="pc-pournami"></i>Pournami</span>
-            <span><i class="pc-amavasya"></i>Amavasya</span>
-            <span><i class="pc-ekadashi"></i>Ekadashi</span>
+            <span><i class="pc-today"></i><b th:text="${ui.say('Today', 'ఈరోజు')}" style="font-weight:inherit">Today</b></span>
+            <span><i class="pc-pournami"></i><b th:text="${ui.say('Pournami', 'పౌర్ణమి')}" style="font-weight:inherit">Pournami</b></span>
+            <span><i class="pc-amavasya"></i><b th:text="${ui.say('Amavasya', 'అమావాస్య')}" style="font-weight:inherit">Amavasya</b></span>
+            <span><i class="pc-ekadashi"></i><b th:text="${ui.say('Ekadashi', 'ఏకాదశి')}" style="font-weight:inherit">Ekadashi</b></span>
         </div>
     </div>
 </section>

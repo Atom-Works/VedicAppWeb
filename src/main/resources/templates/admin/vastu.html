@@ -1,37 +1,37 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" th:replace="~{admin/fragments/shell :: page(title=~{::title}, content=~{::section})}">
-<head><title>Vastu reference</title></head>
+<head><title th:text="${ui.say('Vastu reference', 'వాస్తు')}">Vastu reference</title></head>
 <body>
 <section class="pc">
     <div class="pc-head">
         <div>
-            <h1>Vastu reference</h1>
-            <p class="pc-muted">Common convention, not one shastra text. Traditions disagree on some placements; this informs, it does not predict.</p>
+            <h1 th:text="${ui.say('Vastu reference', 'వాస్తు')}">Vastu reference</h1>
+            <p class="pc-muted" th:text="${ui.say('Common convention, not one shastra text. Traditions disagree on some placements; this informs, it does not predict.', 'ఇది సాధారణంగా పాటించే పద్ధతి, ఒకే శాస్త్ర గ్రంథం కాదు. కొన్ని విషయాల్లో సంప్రదాయాలు వేరుగా చెబుతాయి.')}">Common convention, not one shastra text. Traditions disagree on some placements; this informs, it does not predict.</p>
         </div>
     </div>
 
     <div class="pc-card">
-        <h2>The 8 directions</h2>
+        <h2 th:text="${ui.say('The 8 directions', '8 దిక్కులు')}">The 8 directions</h2>
         <div class="pc-small-grid">
             <div class="pc-tile" th:each="z : ${zones}">
-                <span class="pc-value" th:text="${z.title}"></span>
-                <span class="pc-label" th:text="${z.text}"></span>
+                <span class="pc-value" th:text="${z.first}"></span>
+                <span class="pc-label" th:text="${z.second}"></span>
             </div>
         </div>
     </div>
 
     <div class="pc-card">
-        <h2>Where each room or feature belongs</h2>
-        <input type="search" placeholder="Search a room" data-filter=".pc-row" aria-label="Search rooms"/>
+        <h2 th:text="${ui.say('Where each room or feature belongs', 'ఏ గది ఎక్కడ ఉండాలి')}">Where each room or feature belongs</h2>
+        <input type="search" th:attr="placeholder=${ui.say('Search a room', 'గది వెతకండి')}, aria-label=${ui.say('Search rooms', 'గది వెతకండి')}" data-filter=".pc-row"/>
         <div class="pc-scroll">
             <table class="pc-table">
-                <thead><tr><th>Room / feature</th><th>Favorable</th><th>Avoid</th><th>Note</th></tr></thead>
+                <thead><tr><th th:text="${ui.say('Room / feature', 'గది')}">Room / feature</th><th th:text="${ui.say('Favorable', 'మంచి దిక్కు')}">Favorable</th><th th:text="${ui.say('Avoid', 'వద్దు')}">Avoid</th><th th:text="${ui.say('Note', 'సూచన')}">Note</th></tr></thead>
                 <tbody>
                 <tr class="pc-row" th:each="r : ${rules}">
-                    <td th:text="${r.roomLabel}"></td>
-                    <td th:text="${r.favorableLabel}"></td>
-                    <td th:text="${r.unfavorableLabel}"></td>
-                    <td th:text="${r.recommendation}"></td>
+                    <td th:text="${ui.te} ? ${r.roomLabelTe} : ${r.roomLabel}"></td>
+                    <td th:text="${ui.te} ? ${r.favorableLabelTe} : ${r.favorableLabel}"></td>
+                    <td th:text="${ui.te} ? ${r.unfavorableLabelTe} : ${r.unfavorableLabel}"></td>
+                    <td th:text="${ui.te} ? ${r.recommendationTe} : ${r.recommendation}"></td>
                 </tr>
                 </tbody>
             </table>

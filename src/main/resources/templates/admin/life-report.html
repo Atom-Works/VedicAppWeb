@@ -1,31 +1,31 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" th:replace="~{admin/fragments/shell :: page(title=~{::title}, content=~{::section})}">
-<head><title>Birth chart &amp; life report</title></head>
+<head><title th:text="${ui.say('Birth chart & life report', 'జన్మ కుండలి, జీవిత నివేదిక')}">Birth chart &amp; life report</title></head>
 <body>
 <section class="pc">
     <div class="pc-head">
         <div>
-            <h1>Birth chart &amp; life report</h1>
-            <p class="pc-muted">3D birth chakram and every life period from birth to 100 years. Nothing you type is saved.</p>
+            <h1 th:text="${ui.say('Birth chart & life report', 'జన్మ కుండలి, జీవిత నివేదిక')}">Birth chart &amp; life report</h1>
+            <p class="pc-muted" th:text="${ui.say('3D birth chakram and every life period from birth to 100 years. Nothing you type is saved.', '3D జన్మ చక్రం, పుట్టుక నుండి 100 ఏళ్ల వరకు ప్రతి దశ. మీరు రాసినది ఏదీ భద్రపరచబడదు.')}">3D birth chakram and every life period from birth to 100 years. Nothing you type is saved.</p>
         </div>
         <div class="pc-actions" th:if="${result != null}">
-            <button type="button" class="pc-btn" data-print="">Print / save PDF</button>
+            <button type="button" class="pc-btn" data-print="" th:text="${ui.say('Print / save PDF', 'ప్రింట్ / PDF')}">Print / save PDF</button>
         </div>
     </div>
 
     <div class="pc-card pc-noprint">
         <form method="post" th:action="@{/panchang/life-report}" class="pc-form">
-            <label>Name<input type="text" name="name" th:value="${name}" maxlength="60"/></label>
-            <label>Date of birth<input type="date" name="date" th:value="${date}" min="1900-01-01" th:max="${today}" required="required"/></label>
-            <label>Birth time (leave empty if not known)<input type="time" name="time" th:value="${time}"/></label>
-            <label>Birth city<input type="text" name="city" th:value="${city}" list="life-cities" required="required" autocomplete="off"/></label>
-            <label>Language
+            <label><span th:text="${ui.say('Name', 'పేరు')}">Name</span><input type="text" name="name" th:value="${name}" maxlength="60"/></label>
+            <label><span th:text="${ui.say('Date of birth', 'పుట్టిన తేదీ')}">Date of birth</span><input type="date" name="date" th:value="${date}" min="1900-01-01" th:max="${today}" required="required"/></label>
+            <label><span th:text="${ui.say('Birth time (leave empty if not known)', 'పుట్టిన సమయం (తెలియకపోతే ఖాళీగా వదలండి)')}">Birth time (leave empty if not known)</span><input type="time" name="time" th:value="${time}"/></label>
+            <label><span th:text="${ui.say('Birth city', 'పుట్టిన నగరం')}">Birth city</span><input type="text" name="city" th:value="${city}" list="life-cities" required="required" autocomplete="off"/></label>
+            <label><span th:text="${ui.s.language}">Language</span>
                 <select name="lang">
                     <option value="en" th:selected="${lang == 'en'}">English</option>
                     <option value="te" th:selected="${lang == 'te'}">తెలుగు</option>
                 </select>
             </label>
-            <button type="submit" class="pc-btn pc-primary">Show report</button>
+            <button type="submit" class="pc-btn pc-primary" th:text="${ui.say('Show report', 'నివేదిక చూపించు')}">Show report</button>
         </form>
         <datalist id="life-cities"><option th:each="c : ${cities}" th:value="${c}"></option></datalist>
     </div>
@@ -40,19 +40,19 @@
 
         <div class="pc-grid">
             <div class="pc-card">
-                <h2>Birth chakram</h2>
+                <h2 th:text="${ui.say('Birth chakram', 'జన్మ చక్రం')}">Birth chakram</h2>
                 <div class="pc-chakra" th:attr="data-chakra=${result.wheels}">
                     <div class="pc-actions pc-noprint" data-chakra-tabs=""></div>
                     <div data-chakra-view=""></div>
-                    <label class="pc-chakra-tilt pc-noprint">Tilt <input type="range" min="0" max="70" value="52" data-chakra-tilt=""/></label>
-                    <p class="pc-muted pc-noprint">Drag the wheel left or right to turn it. * means retrograde.</p>
+                    <label class="pc-chakra-tilt pc-noprint"><span th:text="${ui.say('Tilt', 'వంపు')}">Tilt</span> <input type="range" min="0" max="70" value="52" data-chakra-tilt=""/></label>
+                    <p class="pc-muted pc-noprint" th:text="${ui.say('Drag the wheel left or right to turn it. * means retrograde.', 'చక్రాన్ని ఎడమకు, కుడికి లాగి తిప్పండి. * అంటే వక్రం.')}">Drag the wheel left or right to turn it. * means retrograde.</p>
                 </div>
             </div>
             <div class="pc-card pc-scroll">
-                <h2>Planets</h2>
-                <p th:text="'Lagna: ' + ${result.lagna} + ' · Rashi: ' + ${result.rashi} + ' · Nakshatra: ' + ${result.star}"></p>
+                <h2 th:text="${ui.say('Planets', 'గ్రహాలు')}">Planets</h2>
+                <p th:text="${ui.say('Lagna', 'లగ్నం')} + ': ' + ${result.lagna} + ' · ' + ${ui.say('Rashi', 'రాశి')} + ': ' + ${result.rashi} + ' · ' + ${ui.s.nakshatra} + ': ' + ${result.star}"></p>
                 <table class="pc-table">
-                    <thead><tr><th>Planet</th><th>Sign</th><th>Star – pada</th></tr></thead>
+                    <thead><tr><th th:text="${ui.say('Planet', 'గ్రహం')}">Planet</th><th th:text="${ui.say('Sign', 'రాశి')}">Sign</th><th th:text="${ui.say('Star – pada', 'నక్షత్రం – పాదం')}">Star – pada</th></tr></thead>
                     <tbody>
                     <tr th:each="p : ${result.planets}"><td th:text="${p.name}"></td><td th:text="${p.sign}"></td><td th:text="${p.star}"></td></tr>
                     </tbody>
@@ -65,7 +65,7 @@
                 <b th:text="${p.name}"></b>
                 <span th:text="${p.ages}"></span>
                 <span class="pc-muted" th:text="${p.dates}"></span>
-                <span class="pc-tag pc-tag-now" th:if="${p.now}">Now</span>
+                <span class="pc-tag pc-tag-now" th:if="${p.now}" th:text="${ui.say('Now', 'ఇప్పుడు')}">Now</span>
             </summary>
             <div class="pc-grid" th:if="${!p.topics.isEmpty()}">
                 <div th:each="t : ${p.topics}">
@@ -74,11 +74,11 @@
                 </div>
             </div>
             <div th:if="${!p.classical.isEmpty()}">
-                <h3>What the old book says</h3>
+                <h3 th:text="${ui.say('What the old book says', 'పాత గ్రంథం ఏం చెబుతుంది')}">What the old book says</h3>
                 <p th:each="line : ${p.classical}" th:text="${line}"></p>
             </div>
             <div class="pc-scroll">
-                <h3>Smaller periods</h3>
+                <h3 th:text="${ui.say('Smaller periods', 'చిన్న దశలు')}">Smaller periods</h3>
                 <table class="pc-table">
                     <tbody>
                     <tr th:each="s : ${p.subs}" th:classappend="${s.now} ? 'pc-now'">

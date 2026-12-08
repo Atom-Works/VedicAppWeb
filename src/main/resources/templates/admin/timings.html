@@ -1,16 +1,16 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" th:replace="~{admin/fragments/shell :: page(title=~{::title}, content=~{::section})}">
-<head><title th:text="'Good times · ' + ${heading}">Good times</title></head>
+<head><title th:text="${ui.s.goodTimes} + ' · ' + ${heading}">Good times</title></head>
 <body>
 <section class="pc">
     <div class="pc-head">
         <div>
-            <h1>Good times</h1>
-            <p class="pc-muted" th:text="${heading} + ' · Gowri, Choghadiya and Hora. For important ceremonies consult your priest.'"></p>
+            <h1 th:text="${ui.say('Good times', 'శుభ సమయాలు')}">Good times</h1>
+            <p class="pc-muted" th:text="${ui.city} + ' · ' + ${heading} + ' · ' + ${ui.s.timingsNote}"></p>
         </div>
         <div class="pc-actions">
-            <input type="date" th:value="${iso}" data-goto="/panchang/timings?date=" aria-label="Choose a date"/>
-            <a class="pc-btn" th:href="@{/panchang/timings}">Today</a>
+            <input type="date" th:value="${iso}" data-goto="/panchang/timings?date=" th:attr="aria-label=${ui.say('Choose a date', 'తేదీ ఎంచుకోండి')}"/>
+            <a class="pc-btn" th:href="@{/panchang/timings}" th:text="${ui.s.today}">Today</a>
         </div>
     </div>
 
@@ -18,11 +18,11 @@
         <h2 th:text="${g.title}"></h2>
         <div class="pc-grid">
             <div class="pc-scroll">
-                <h3>Day (sunrise to sunset)</h3>
+                <h3 th:text="${ui.say('Day (sunrise to sunset)', 'పగలు (సూర్యోదయం–సూర్యాస్తమయం)')}">Day (sunrise to sunset)</h3>
                 <table class="pc-table"><tbody th:insert="~{::slots(${g.day})}"></tbody></table>
             </div>
             <div class="pc-scroll">
-                <h3>Night (sunset to sunrise)</h3>
+                <h3 th:text="${ui.say('Night (sunset to sunrise)', 'రాత్రి (సూర్యాస్తమయం–సూర్యోదయం)')}">Night (sunset to sunrise)</h3>
                 <table class="pc-table"><tbody th:insert="~{::slots(${g.night})}"></tbody></table>
             </div>
         </div>
@@ -33,7 +33,7 @@
         <tr th:each="row : ${rows}" th:classappend="${row.now} ? 'pc-now'">
             <td>
                 <span th:text="${row.name}"></span>
-                <span class="pc-tag pc-tag-now" th:if="${row.now}">Now</span>
+                <span class="pc-tag pc-tag-now" th:if="${row.now}" th:text="${ui.say('Now', 'ఇప్పుడు')}">Now</span>
             </td>
             <td th:text="${row.from} + ' – ' + ${row.to}"></td>
             <td><span class="pc-tag" th:classappend="'pc-tag-' + ${row.quality}" th:text="${row.qualityLabel}"></span></td>

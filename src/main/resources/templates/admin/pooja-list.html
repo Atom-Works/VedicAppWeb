@@ -1,22 +1,22 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" th:replace="~{admin/fragments/shell :: page(title=~{::title}, content=~{::section})}">
-<head><title>Pooja guides</title></head>
+<head><title th:text="${ui.say('Pooja guides', 'పూజా విధానాలు')}">Pooja guides</title></head>
 <body>
 <section class="pc">
     <div class="pc-head">
         <div>
-            <h1>Pooja guides</h1>
-            <p class="pc-muted">What you need, the mantra and the order of steps. A general guide; it varies with family tradition.</p>
+            <h1 th:text="${ui.say('Pooja guides', 'పూజా విధానాలు')}">Pooja guides</h1>
+            <p class="pc-muted" th:text="${ui.say('What you need, the mantra and the order of steps. A general guide; it varies with family tradition.', 'కావాల్సిన సామాగ్రి, మంత్రం, చేసే క్రమం. ఇది సాధారణ మార్గదర్శి; కుటుంబ ఆచారాన్ని బట్టి మారవచ్చు.')}">What you need, the mantra and the order of steps. A general guide; it varies with family tradition.</p>
         </div>
         <div class="pc-actions">
-            <input type="search" placeholder="Search poojas" data-filter=".pc-puja" aria-label="Search poojas"/>
-            <a class="pc-btn" th:href="@{/panchang/books}">Devotional books &rarr;</a>
+            <input type="search" th:attr="placeholder=${ui.say('Search poojas', 'పూజ వెతకండి')}, aria-label=${ui.say('Search poojas', 'పూజ వెతకండి')}" data-filter=".pc-puja"/>
+            <a class="pc-btn" th:href="@{/panchang/books}" th:text="${ui.say('Devotional books', 'భక్తి పుస్తకాలు')} + ' →'">Devotional books &rarr;</a>
         </div>
     </div>
     <div class="pc-small-grid">
         <a class="pc-tile pc-puja" th:each="p : ${pujas}" th:href="@{'/panchang/pooja/' + ${p.id}}">
-            <span class="pc-value" th:text="${p.name}"></span>
-            <span class="pc-label" th:text="${p.whenText}"></span>
+            <span class="pc-value" th:text="${ui.te} ? ${p.nameTe} : ${p.name}"></span>
+            <span class="pc-label" th:text="${ui.te} ? ${p.whenTe} : ${p.whenText}"></span>
         </a>
     </div>
 </section>

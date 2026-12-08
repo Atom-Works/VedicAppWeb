@@ -1,16 +1,16 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" th:replace="~{admin/fragments/shell :: page(title=~{::title}, content=~{::section})}">
-<head><title>Devotional books</title></head>
+<head><title th:text="${ui.say('Devotional books', 'భక్తి పుస్తకాలు')}">Devotional books</title></head>
 <body>
 <section class="pc">
     <div class="pc-head">
-        <div><h1>Devotional books</h1></div>
-        <div class="pc-actions"><a class="pc-btn" th:href="@{/panchang/pooja}">&larr; Pooja guides</a></div>
+        <div><h1 th:text="${ui.say('Devotional books', 'భక్తి పుస్తకాలు')}">Devotional books</h1></div>
+        <div class="pc-actions"><a class="pc-btn" th:href="@{/panchang/pooja}" th:text="'← ' + ${ui.say('Pooja guides', 'పూజా విధానాలు')}">&larr; Pooja guides</a></div>
     </div>
     <div class="pc-grid">
         <div class="pc-card" th:each="g : ${groups}">
-            <h2 th:text="${g.name}"></h2>
-            <ul class="pc-list"><li th:each="b : ${g.books}" th:text="${b.en}"></li></ul>
+            <h2 th:text="${ui.te} ? ${g.nameTe} : ${g.name}"></h2>
+            <ul class="pc-list"><li th:each="b : ${g.books}" th:text="${ui.te} ? ${b.te} : ${b.en}"></li></ul>
         </div>
     </div>
 </section>

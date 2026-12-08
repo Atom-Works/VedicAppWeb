@@ -4,7 +4,7 @@
 <body>
 <th:block th:fragment="page(title, content)">
     <!DOCTYPE html>
-    <html lang="en">
+    <html th:lang="${ui.te} ? 'te' : 'en'">
     <head>
         <meta charset="UTF-8"/>
         <meta name="viewport" content="width=device-width, initial-scale=1"/>
@@ -17,7 +17,23 @@
     <body class="admin">
     <th:block th:insert="~{public/fragments/site :: header(${viewerIsAdmin} ? 'admin' : 'panchang', true, ${viewerIsAdmin})}"></th:block>
     <div class="admin-shell">
-        <main class="admin-main" th:insert="${content}"></main>
+        <main class="admin-main">
+            <form th:if="${prefsBar}" method="post" th:action="@{/panchang/prefs}" class="pc-prefs pc-noprint">
+                <label><span th:text="${ui.say('City', 'నగరం')}">City</span>
+                    <input type="text" name="city" th:value="${ui.cityKey}" list="pc-city-list" data-cities="" autocomplete="off"/>
+                </label>
+                <datalist id="pc-city-list"></datalist>
+                <label><span th:text="${ui.s.language}">Language</span>
+                    <select name="lang">
+                        <option value="en" th:selected="${!ui.te}">English</option>
+                        <option value="te" th:selected="${ui.te}">తెలుగు</option>
+                    </select>
+                </label>
+                <button type="submit" class="pc-btn pc-primary" th:text="${ui.s.show}">Show</button>
+                <span class="pc-prefs-error" th:if="${cityError}" th:text="${ui.say('City not found. Pick one from the list.', 'నగరం దొరకలేదు. జాబితా నుండి ఎంచుకోండి.')}"></span>
+            </form>
+            <th:block th:insert="${content}"></th:block>
+        </main>
     </div>
     <th:block th:insert="~{public/fragments/site :: footer()}"></th:block>
     <script th:src="@{/js/panchang.js}"></script>

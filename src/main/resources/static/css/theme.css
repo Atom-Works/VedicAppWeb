@@ -53,6 +53,14 @@ body.admin .message-form label.logs-select-all { flex-direction: row; align-item
 .admin-shell { display: block; min-height: 70vh; }
 .admin-main { display: block; max-width: 1320px; margin: 0 auto; padding: 24px; }
 
+/* ---- city and language bar on the panchang pages ---- */
+.pc-prefs { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; background: #FFFFFF; border: 1px solid var(--border); border-radius: 24px; padding: 10px 16px; margin-bottom: 16px; }
+.pc-prefs label { display: flex; align-items: center; gap: 8px; font-size: 0.86rem; font-weight: 600; margin: 0; }
+body.admin .admin-main .pc-prefs input, body.admin .admin-main .pc-prefs select { width: auto; min-width: 0; margin: 0; border: 1px solid var(--border); padding: 8px 14px; font: inherit; font-weight: 400; color: var(--ink); }
+.pc-prefs button { margin: 0; }
+.pc-prefs-error { color: var(--red); font-size: 0.84rem; }
+@media print { .pc-prefs { display: none; } }
+
 /* ---- dashboard ---- */
 .dash { display: flex; flex-direction: column; gap: 16px; }
 .dash h2 { font-size: 1.05rem; }

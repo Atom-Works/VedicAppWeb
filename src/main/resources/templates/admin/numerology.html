@@ -1,32 +1,32 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" th:replace="~{admin/fragments/shell :: page(title=~{::title}, content=~{::section})}">
-<head><title>Numerology</title></head>
+<head><title th:text="${ui.say('Numerology', 'సంఖ్యా శాస్త్రం')}">Numerology</title></head>
 <body>
 <section class="pc">
     <div class="pc-head">
         <div>
-            <h1>Numerology</h1>
-            <p class="pc-muted">Pythagorean life path (from date of birth) and Chaldean name number.</p>
+            <h1 th:text="${ui.say('Numerology', 'సంఖ్యా శాస్త్రం')}">Numerology</h1>
+            <p class="pc-muted" th:text="${ui.say('Pythagorean life path (from date of birth) and Chaldean name number.', 'పుట్టిన తేదీ నుండి జీవిత సంఖ్య, పేరు నుండి నామ సంఖ్య. పేరును ఇంగ్లీష్ అక్షరాల్లో రాయండి.')}">Pythagorean life path (from date of birth) and Chaldean name number.</p>
         </div>
     </div>
     <div class="pc-card">
         <form method="get" th:action="@{/panchang/numerology}" class="pc-form">
-            <label>Full name<input type="text" name="name" th:value="${name}" required="required"/></label>
-            <label>Date of birth<input type="date" name="dob" th:value="${dob}" required="required"/></label>
-            <button type="submit" class="pc-btn pc-primary">Calculate</button>
+            <label><span th:text="${ui.say('Full name', 'పూర్తి పేరు')}">Full name</span><input type="text" name="name" th:value="${name}" required="required"/></label>
+            <label><span th:text="${ui.say('Date of birth', 'పుట్టిన తేదీ')}">Date of birth</span><input type="date" name="dob" th:value="${dob}" required="required"/></label>
+            <button type="submit" class="pc-btn pc-primary" th:text="${ui.say('Calculate', 'లెక్కించు')}">Calculate</button>
         </form>
     </div>
     <p class="banner banner-bad" th:if="${error != null}" th:text="${error}"></p>
     <div class="pc-grid" th:if="${report != null}">
         <div class="pc-card">
-            <h2>Life path number</h2>
+            <h2 th:text="${ui.say('Life path number', 'జీవిత సంఖ్య')}">Life path number</h2>
             <p class="pc-number" th:text="${report.lifePathNumber}"></p>
-            <p th:text="${report.lifePathMeaning}"></p>
+            <p th:text="${report.lifePathText(ui.lang)}"></p>
         </div>
         <div class="pc-card">
-            <h2>Name number</h2>
+            <h2 th:text="${ui.say('Name number', 'నామ సంఖ్య')}">Name number</h2>
             <p class="pc-number" th:text="${report.nameNumber}"></p>
-            <p th:text="${report.nameMeaning}"></p>
+            <p th:text="${report.nameText(ui.lang)}"></p>
         </div>
     </div>
 </section>

@@ -23,6 +23,7 @@ val sharedKotlin by tasks.registering(Sync::class) {
     from(appMain.resolve("kotlin")) {
         include("com/telugupanchangam/app/core/ui/Format.kt")
         include("com/telugupanchangam/app/core/special/DaySpecials.kt")
+        include("com/telugupanchangam/app/feature/services/vastu/VastuZones.kt")
     }
     into(layout.buildDirectory.dir("shared-kotlin"))
 }

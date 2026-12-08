@@ -1,37 +1,37 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" th:replace="~{admin/fragments/shell :: page(title=~{::title}, content=~{::section})}">
-<head><title>Muhurtham finder</title></head>
+<head><title th:text="${ui.say('Muhurtham finder', 'ముహూర్తం వెతుకు')}">Muhurtham finder</title></head>
 <body>
 <section class="pc">
     <div class="pc-head">
         <div>
-            <h1>Muhurtham finder</h1>
-            <p class="pc-muted">Hyderabad. Times when the tithi, nakshatra and weekday suit the activity, and Rahu Kalam, Yamagandam, Gulika, Durmuhurtham and Varjyam are not running.</p>
+            <h1 th:text="${ui.say('Muhurtham finder', 'ముహూర్తం వెతుకు')}">Muhurtham finder</h1>
+            <p class="pc-muted" th:text="${ui.city} + '. ' + ${ui.say('Times when the tithi, nakshatra and weekday suit the activity, and Rahu Kalam, Yamagandam, Gulika, Durmuhurtham and Varjyam are not running.', 'తిథి, నక్షత్రం, వారం ఆ పనికి సరిపోయి, రాహుకాలం, యమగండం, గుళిక, దుర్ముహూర్తం, వర్జ్యం లేని సమయాలు.')}"></p>
         </div>
     </div>
     <div class="pc-card">
         <form method="get" th:action="@{/panchang/muhurtham}" class="pc-form">
-            <label>Activity
+            <label><span th:text="${ui.say('Activity', 'పని')}">Activity</span>
                 <select name="purpose" required="required">
-                    <option value="">Choose an activity</option>
-                    <option th:each="p : ${purposes}" th:value="${p.id}" th:text="${p.nameEn}" th:selected="${p.id == purpose}"></option>
+                    <option value="" th:text="${ui.say('Choose an activity', 'పనిని ఎంచుకోండి')}">Choose an activity</option>
+                    <option th:each="p : ${purposes}" th:value="${p.id}" th:text="${ui.te} ? ${p.nameTe} : ${p.nameEn}" th:selected="${p.id == purpose}"></option>
                 </select>
             </label>
-            <label>Days to search<input type="number" name="days" th:value="${days}" min="1" max="90"/></label>
-            <button type="submit" class="pc-btn pc-primary">Search</button>
+            <label><span th:text="${ui.say('Days to search', 'ఎన్ని రోజులు వెతకాలి')}">Days to search</span><input type="number" name="days" th:value="${days}" min="1" max="90"/></label>
+            <button type="submit" class="pc-btn pc-primary" th:text="${ui.say('Search', 'వెతుకు')}">Search</button>
         </form>
     </div>
 
     <th:block th:if="${results != null}">
-        <h2>Results</h2>
-        <p class="pc-card" th:if="${results.isEmpty()}">No suitable time found in this period.</p>
+        <h2 th:text="${ui.say('Results', 'ఫలితాలు')}">Results</h2>
+        <p class="pc-card" th:if="${results.isEmpty()}" th:text="${ui.say('No suitable time found in this period.', 'ఈ కాలంలో సరిపోయే సమయం దొరకలేదు.')}">No suitable time found in this period.</p>
         <div class="pc-small-grid">
             <div class="pc-tile" th:each="d : ${results}">
                 <span class="pc-value" th:text="${d.date}"></span>
                 <span class="pc-label" th:each="w : ${d.windows}" th:text="${w}"></span>
             </div>
         </div>
-        <p class="pc-muted">Traditional guidance only. For weddings and other major ceremonies please consult your priest.</p>
+        <p class="pc-muted" th:text="${ui.say('Traditional guidance only. For weddings and other major ceremonies please consult your priest.', 'సంప్రదాయ సూచన మాత్రమే. వివాహాది ముఖ్య కార్యాలకు మీ పురోహితుని సంప్రదించండి.')}">Traditional guidance only. For weddings and other major ceremonies please consult your priest.</p>
     </th:block>
 </section>
 </body>

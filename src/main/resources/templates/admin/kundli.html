@@ -1,63 +1,63 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" th:replace="~{admin/fragments/shell :: page(title=~{::title}, content=~{::section})}">
-<head><title>Kundli matching</title></head>
+<head><title th:text="${ui.say('Kundli matching', 'జాతక పొంతన')}">Kundli matching</title></head>
 <body>
 <section class="pc">
     <div class="pc-head">
         <div>
-            <h1>Kundli matching</h1>
-            <p class="pc-muted">Simplified Ashta Kuta (8-point) nakshatra/rashi matching. A traditional first screen, not a substitute for a priest's full reading.</p>
+            <h1 th:text="${ui.say('Kundli matching', 'జాతక పొంతన')}">Kundli matching</h1>
+            <p class="pc-muted" th:text="${ui.say('Simplified Ashta Kuta (8-point) nakshatra/rashi matching. A traditional first screen, not a substitute for a priest''s full reading.', 'అష్ట కూట (8 అంశాల) నక్షత్ర, రాశి పొంతన. ఇది ప్రాథమిక పరిశీలన మాత్రమే; పూర్తి పరిశీలనకు పురోహితుని సంప్రదించండి.')}">Simplified Ashta Kuta (8-point) nakshatra/rashi matching. A traditional first screen, not a substitute for a priest's full reading.</p>
         </div>
     </div>
     <div class="pc-card">
         <form method="get" th:action="@{/panchang/kundli}" class="pc-form pc-two">
             <fieldset class="pc-fieldset">
-                <legend>Bride</legend>
-                <label>Nakshatra
+                <legend th:text="${ui.say('Bride', 'వధువు')}">Bride</legend>
+                <label><span th:text="${ui.s.nakshatra}">Nakshatra</span>
                     <select name="gn">
                         <option th:each="n : ${nakshatras}" th:value="${n.first}" th:text="${n.second}" th:selected="${n.first == gn}"></option>
                     </select>
                 </label>
-                <label>Rashi
+                <label><span th:text="${ui.say('Rashi', 'రాశి')}">Rashi</span>
                     <select name="gr">
                         <option th:each="r : ${rashis}" th:value="${r.first}" th:text="${r.second}" th:selected="${r.first == gr}"></option>
                     </select>
                 </label>
             </fieldset>
             <fieldset class="pc-fieldset">
-                <legend>Groom</legend>
-                <label>Nakshatra
+                <legend th:text="${ui.say('Groom', 'వరుడు')}">Groom</legend>
+                <label><span th:text="${ui.s.nakshatra}">Nakshatra</span>
                     <select name="bn">
                         <option th:each="n : ${nakshatras}" th:value="${n.first}" th:text="${n.second}" th:selected="${n.first == bn}"></option>
                     </select>
                 </label>
-                <label>Rashi
+                <label><span th:text="${ui.say('Rashi', 'రాశి')}">Rashi</span>
                     <select name="br">
                         <option th:each="r : ${rashis}" th:value="${r.first}" th:text="${r.second}" th:selected="${r.first == br}"></option>
                     </select>
                 </label>
             </fieldset>
-            <button type="submit" class="pc-btn pc-primary pc-wide">Check match</button>
+            <button type="submit" class="pc-btn pc-primary pc-wide" th:text="${ui.say('Check match', 'పొంతన చూడండి')}">Check match</button>
         </form>
     </div>
 
     <div class="pc-card" th:if="${match != null}">
         <div class="pc-card-head">
-            <h2>Total: <span th:text="${match.total}"></span> / <span th:text="${match.max}"></span></h2>
-            <span class="pc-tag" th:text="${tier}"></span>
+            <h2><span th:text="${ui.say('Total', 'మొత్తం')}">Total</span>: <span th:text="${match.total}"></span> / <span th:text="${match.max}"></span></h2>
+            <span class="pc-tag" th:text="${tier.name() == 'EXCELLENT'} ? ${ui.say('Excellent', 'చాలా మంచిది')} : (${tier.name() == 'GOOD'} ? ${ui.say('Good', 'మంచిది')} : (${tier.name() == 'AVERAGE'} ? ${ui.say('Average', 'మధ్యమం')} : ${ui.say('Low', 'తక్కువ')}))"></span>
         </div>
         <div class="pc-meter"><div th:style="'width:' + ${match.total * 100 / match.max} + '%'"></div></div>
         <div class="pc-scroll">
             <table class="pc-table">
-                <thead><tr><th>Kuta</th><th>Score</th><th>Max</th></tr></thead>
+                <thead><tr><th th:text="${ui.say('Kuta', 'కూటం')}">Kuta</th><th th:text="${ui.say('Score', 'పాయింట్లు')}">Score</th><th th:text="${ui.say('Max', 'గరిష్ఠం')}">Max</th></tr></thead>
                 <tbody>
                 <tr th:each="k : ${match.kutas}">
-                    <td th:text="${k.name}"></td><td th:text="${k.score}"></td><td th:text="${k.max}"></td>
+                    <td th:text="${k.label(ui.lang)}"></td><td th:text="${k.score}"></td><td th:text="${k.max}"></td>
                 </tr>
                 </tbody>
             </table>
         </div>
-        <p class="pc-muted">A traditional estimate only. Consult a priest/astrologer before a marriage decision.</p>
+        <p class="pc-muted" th:text="${ui.say('A traditional estimate only. Consult a priest/astrologer before a marriage decision.', 'ఇది సంప్రదాయ అంచనా మాత్రమే. వివాహ నిర్ణయానికి ముందు పురోహితుని/జ్యోతిష్కుని సంప్రదించండి.')}">A traditional estimate only. Consult a priest/astrologer before a marriage decision.</p>
     </div>
 </section>
 </body>

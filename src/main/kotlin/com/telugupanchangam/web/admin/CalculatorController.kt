@@ -12,16 +12,17 @@ import com.telugupanchangam.engine.core.NumerologyReport
 import com.telugupanchangam.engine.core.tier
 import com.telugupanchangam.web.panchang.ClockFlags
 import com.telugupanchangam.web.panchang.PanchangService
-import com.telugupanchangam.web.panchang.Place
 import org.springframework.stereotype.Controller
 import org.springframework.ui.Model
 import org.springframework.web.bind.annotation.GetMapping
+import org.springframework.web.bind.annotation.ModelAttribute
+import com.telugupanchangam.web.pages.Ui
 import org.springframework.web.bind.annotation.RequestParam
 import java.time.LocalDate
 
 /** The dropdown choices every nakshatra/rashi picker on these pages shares. */
-private val NAKSHATRAS = (0..26).map { it to Names.nakshatra(it, Language.ENGLISH) }
-private val RASHIS = (0..11).map { it to Names.rashi(it, Language.ENGLISH).substringBefore(" (") }
+private fun nakshatras(lang: Language) = (0..26).map { it to Names.nakshatra(it, lang) }
+private fun rashis(lang: Language) = (0..11).map { it to Names.rashi(it, lang).substringBefore(" (") }
 
 /**
  * The app's three calculators (Numerology, Kundli matching, Muhurtham finder), ported to the dashboard
@@ -37,7 +38,8 @@ class CalculatorController(private val panchang: PanchangService) {
 
     @GetMapping("/panchang/numerology")
     fun numerology(
-        @RequestParam(required = false) name: String?, @RequestParam(required = false) dob: String?, model: Model
+        @RequestParam(required = false) name: String?, @RequestParam(required = false) dob: String?,
+        @ModelAttribute(name = "ui", binding = false) ui: Ui, model: Model
     ): String {
         model.addAttribute("tab", "numerology")
         model.addAttribute("name", name.orEmpty())
@@ -48,7 +50,7 @@ class CalculatorController(private val panchang: PanchangService) {
                 val report: NumerologyReport = Numerology.report(name, date.year, date.monthValue, date.dayOfMonth)
                 model.addAttribute("report", report)
             } else {
-                model.addAttribute("error", "Enter a valid date of birth.")
+                model.addAttribute("error", ui.say("Enter a valid date of birth.", "సరైన పుట్టిన తేదీ ఇవ్వండి."))
             }
         }
         return "admin/numerology"
@@ -57,11 +59,12 @@ class CalculatorController(private val panchang: PanchangService) {
     @GetMapping("/panchang/kundli")
     fun kundli(
         @RequestParam(required = false) gn: Int?, @RequestParam(required = false) gr: Int?,
-        @RequestParam(required = false) bn: Int?, @RequestParam(required = false) br: Int?, model: Model
+        @RequestParam(required = false) bn: Int?, @RequestParam(required = false) br: Int?,
+        @ModelAttribute(name = "ui", binding = false) ui: Ui, model: Model
     ): String {
         model.addAttribute("tab", "kundli")
-        model.addAttribute("nakshatras", NAKSHATRAS)
-        model.addAttribute("rashis", RASHIS)
+        model.addAttribute("nakshatras", nakshatras(ui.lang))
+        model.addAttribute("rashis", rashis(ui.lang))
         model.addAttribute("gn", gn); model.addAttribute("gr", gr); model.addAttribute("bn", bn); model.addAttribute("br", br)
         if (gn != null && gr != null && bn != null && br != null) {
             val match: KundliMatch = AshtaKuta.match(gn, gr, bn, br)
@@ -73,9 +76,10 @@ class CalculatorController(private val panchang: PanchangService) {
 
     @GetMapping("/panchang/muhurtham")
     fun muhurtham(
-        @RequestParam(required = false) purpose: String?, @RequestParam(defaultValue = "30") days: Int, model: Model
+        @RequestParam(required = false) purpose: String?, @RequestParam(defaultValue = "30") days: Int,
+        @ModelAttribute(name = "ui", binding = false) ui: Ui, model: Model
     ): String {
-        val place = Place.Hyderabad
+        val place = ui.place
         val flags = ClockFlags()
         model.addAttribute("tab", "muhurtham")
         model.addAttribute("purposes", muhurthamRules.purposes)
@@ -88,9 +92,10 @@ class CalculatorController(private val panchang: PanchangService) {
             val finder = MuhurthamFinder(chosen, muhurthamRules.minWindowMinutes) { panchang.day(place, it, flags) }
             val results = finder.find(from, to).map { day ->
                 mapOf(
-                    "date" to Fmt.dateLong(day.date, Language.ENGLISH),
+                    "date" to Fmt.dateLong(day.date, ui.lang),
                     "windows" to day.windows.map { w ->
-                        Fmt.range(w.range.start, w.range.end, day.date, Language.ENGLISH) + if (w.coversAbhijit) " (includes Abhijit)" else ""
+                        Fmt.range(w.range.start, w.range.end, day.date, ui.lang) +
+                            if (w.coversAbhijit) ui.say(" (includes Abhijit)", " (అభిజిత్ సహా)") else ""
                     }
                 )
             }

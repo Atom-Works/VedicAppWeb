@@ -5,35 +5,35 @@
 <section class="pc">
     <div class="pc-head">
         <div>
-            <h1 th:text="${isToday} ? 'Today' : 'Panchangam'">Today</h1>
-            <p class="pc-muted">Hyderabad, Surya Siddhanta.</p>
+            <h1 th:text="${isToday} ? ${ui.s.today} : ${ui.s.panchangam}">Today</h1>
+            <p class="pc-muted" th:text="${ui.city} + ', ' + ${ui.say('Surya Siddhanta', 'సూర్య సిద్ధాంతం')}"></p>
         </div>
         <div class="pc-actions">
-            <a class="pc-btn" th:if="${prevIso}" th:href="@{'/panchang/day/' + ${prevIso}}" aria-label="Previous day">&larr;</a>
-            <input type="date" th:value="${iso}" th:min="${minDate}" th:max="${maxDate}" data-goto="/panchang/day/" aria-label="Choose a date"/>
-            <a class="pc-btn" th:if="${nextIso}" th:href="@{'/panchang/day/' + ${nextIso}}" aria-label="Next day">&rarr;</a>
-            <a class="pc-btn" th:unless="${isToday}" th:href="@{/panchang/today}">Today</a>
-            <button type="button" class="pc-btn" id="pcCustomToggle" aria-expanded="false" aria-controls="pcCustom">&#9881; Customize</button>
+            <a class="pc-btn" th:if="${prevIso}" th:href="@{'/panchang/day/' + ${prevIso}}" th:attr="aria-label=${ui.say('Previous day', 'ముందు రోజు')}">&larr;</a>
+            <input type="date" th:value="${iso}" th:min="${minDate}" th:max="${maxDate}" data-goto="/panchang/day/" th:attr="aria-label=${ui.say('Choose a date', 'తేదీ ఎంచుకోండి')}"/>
+            <a class="pc-btn" th:if="${nextIso}" th:href="@{'/panchang/day/' + ${nextIso}}" th:attr="aria-label=${ui.say('Next day', 'తరువాత రోజు')}">&rarr;</a>
+            <a class="pc-btn" th:unless="${isToday}" th:href="@{/panchang/today}" th:text="${ui.s.today}">Today</a>
+            <button type="button" class="pc-btn" id="pcCustomToggle" aria-expanded="false" aria-controls="pcCustom" th:text="'⚙ ' + ${ui.say('Customize', 'మార్పులు')}">&#9881; Customize</button>
         </div>
     </div>
 
     <div class="pc-card pc-narrow" id="pcCustom" hidden>
         <div class="pc-card-head">
-            <h2>Customize this page</h2>
-            <button type="button" class="pc-btn" id="pcReset">Reset</button>
+            <h2 th:text="${ui.say('Customize this page', 'ఈ పేజీని మీకు నచ్చినట్టు మార్చండి')}">Customize this page</h2>
+            <button type="button" class="pc-btn" id="pcReset" th:text="${ui.say('Reset', 'మొదటిలా చేయండి')}">Reset</button>
         </div>
-        <p class="pc-muted">Tick the cards you want. Use the arrows to move them. Your choice is saved in this browser.</p>
+        <p class="pc-muted" th:text="${ui.say('Tick the cards you want. Use the arrows to move them. Your choice is saved in this browser.', 'కావాల్సిన కార్డులకు టిక్ పెట్టండి. బాణాలతో పైకీ కిందకీ జరపండి. మీ ఎంపిక ఈ బ్రౌజర్‌లో ఉంటుంది.')}">Tick the cards you want. Use the arrows to move them. Your choice is saved in this browser.</p>
         <div id="pcCustomList"></div>
         <div class="pc-options">
-            <label>Columns
+            <label><span th:text="${ui.say('Columns', 'వరుసలు')}">Columns</span>
                 <select id="pcCols">
-                    <option value="auto">Automatic</option>
+                    <option value="auto" th:text="${ui.say('Automatic', 'ఆటోమేటిక్')}">Automatic</option>
                     <option value="1">1</option>
                     <option value="2">2</option>
                     <option value="3">3</option>
                 </select>
             </label>
-            <label class="pc-check"><input type="checkbox" id="pcCompact"/> Compact spacing</label>
+            <label class="pc-check"><input type="checkbox" id="pcCompact"/> <span th:text="${ui.say('Compact spacing', 'దగ్గరగా చూపించు')}">Compact spacing</span></label>
         </div>
     </div>
 
@@ -54,11 +54,11 @@
         </div>
         <div class="pc-chips"><span th:each="c : ${hero.chips}" th:text="${c}"></span></div>
     </div>
-    <p class="pc-muted" th:if="${polar}">The Sun does not rise/set here; 06:00–18:00 is used.</p>
+    <p class="pc-muted" th:if="${polar}" th:text="${ui.say('The Sun does not rise/set here; 06:00–18:00 is used.', 'ఈ ప్రాంతంలో సూర్యోదయ/అస్తమయాలు లేవు; 6:00–18:00 ఉపయోగించబడింది.')}">The Sun does not rise/set here; 06:00–18:00 is used.</p>
 
     <div class="pc-grid" id="pcCards">
-        <div class="pc-card pc-wide" data-card="five" data-title="Tithi, Nakshatra, Yoga, Karana">
-            <h2>Panchangam</h2>
+        <div class="pc-card pc-wide" data-card="five" th:attr="data-title=${ui.say('Tithi, Nakshatra, Yoga, Karana', 'తిథి, నక్షత్రం, యోగం, కరణం')}">
+            <h2 th:text="${ui.say('Panchangam', 'పంచాంగం')}">Panchangam</h2>
             <div class="pc-limbs">
                 <div class="pc-limb" th:each="g : ${elementGroups}">
                     <h3 th:text="${g.label}"></h3>
@@ -70,18 +70,18 @@
             </div>
         </div>
 
-        <div class="pc-card pc-good" data-card="good" data-title="Good times">
-            <h2>Good times</h2>
+        <div class="pc-card pc-good" data-card="good" th:attr="data-title=${ui.say('Good times', 'శుభ సమయాలు')}">
+            <h2 th:text="${ui.say('Good times', 'శుభ సమయాలు')}">Good times</h2>
             <div class="pc-times" th:insert="~{::times(${goodTimes})}"></div>
         </div>
 
-        <div class="pc-card pc-bad" data-card="avoid" data-title="Times to avoid">
-            <h2>Times to avoid</h2>
+        <div class="pc-card pc-bad" data-card="avoid" th:attr="data-title=${ui.say('Times to avoid', 'వర్జించవలసిన సమయాలు')}">
+            <h2 th:text="${ui.say('Times to avoid', 'వర్జించవలసిన సమయాలు')}">Times to avoid</h2>
             <div class="pc-times" th:insert="~{::times(${avoidTimes})}"></div>
         </div>
 
-        <div class="pc-card" data-card="festivals" data-title="Festivals today" th:if="${!festivals.isEmpty()}">
-            <h2>Festivals today</h2>
+        <div class="pc-card" data-card="festivals" th:attr="data-title=${ui.say('Festivals today', 'ఈ రోజు పండుగలు')}" th:if="${!festivals.isEmpty()}">
+            <h2 th:text="${ui.say('Festivals today', 'ఈ రోజు పండుగలు')}">Festivals today</h2>
             <ul class="pc-list">
                 <li th:each="f : ${festivals}">
                     <div>
@@ -92,8 +92,8 @@
             </ul>
         </div>
 
-        <div class="pc-card" data-card="sky" data-title="Sun &amp; Moon">
-            <h2>Sun &amp; Moon</h2>
+        <div class="pc-card" data-card="sky" th:attr="data-title=${ui.say('Sun & Moon', 'సూర్యుడు, చంద్రుడు')}">
+            <h2 th:text="${ui.say('Sun & Moon', 'సూర్యుడు, చంద్రుడు')}">Sun &amp; Moon</h2>
             <div class="pc-pair">
                 <div class="pc-tile" th:each="r : ${sky.rows}">
                     <span class="pc-label" th:text="${r.cells[0]}"></span>
@@ -102,29 +102,29 @@
             </div>
         </div>
 
-        <div class="pc-card" data-card="special" data-title="Today's special">
-            <h2>Today's special</h2>
+        <div class="pc-card" data-card="special" th:attr="data-title=${ui.say('Today''s special', 'ఈరోజు ప్రత్యేకం')}">
+            <h2 th:text="${ui.say('Today''s special', 'ఈరోజు ప్రత్యేకం')}">Today's special</h2>
             <div>
-                <p><b>Deity of the day: <span th:text="${special.deity}"></span></b></p>
+                <p><b><span th:text="${ui.s.deity} + ': '"></span><span th:text="${special.deity}"></span></b></p>
                 <p class="pc-muted" th:text="${special.deityAdvice}"></p>
             </div>
             <div th:each="v : ${special.vratams}">
                 <p><b th:text="${v.name}"></b></p>
                 <p class="pc-muted" th:text="${v.advice}"></p>
             </div>
-            <p class="pc-muted" th:if="${special.vratams.isEmpty()}">No special vratam today.</p>
+            <p class="pc-muted" th:if="${special.vratams.isEmpty()}" th:text="${ui.say('No special vratam today.', 'ఈరోజు ప్రత్యేక వ్రతం లేదు.')}">No special vratam today.</p>
             <div>
-                <p><b>Charity (daan)</b></p>
+                <p><b th:text="${ui.say('Charity (daan)', 'దానం')}">Charity (daan)</b></p>
                 <p class="pc-muted" th:text="${special.daan}"></p>
             </div>
             <div>
-                <p><b>Avoid starting new work during</b></p>
+                <p><b th:text="${ui.say('Avoid starting new work during', 'ఈ సమయాల్లో కొత్త పనులు మొదలుపెట్టవద్దు')}">Avoid starting new work during</b></p>
                 <p class="pc-muted" th:text="${#strings.listJoin(special.avoid, '; ')}"></p>
             </div>
         </div>
 
-        <div class="pc-card" data-card="details" data-title="Day details">
-            <h2>Day details</h2>
+        <div class="pc-card" data-card="details" th:attr="data-title=${ui.say('Day details', 'రోజు వివరాలు')}">
+            <h2 th:text="${ui.say('Day details', 'రోజు వివరాలు')}">Day details</h2>
             <ul class="pc-list">
                 <li th:each="g : ${detailGroups}">
                     <span class="pc-muted" th:text="${g.label}"></span>
@@ -133,12 +133,12 @@
             </ul>
         </div>
 
-        <div class="pc-card" data-card="next" data-title="Next special days" th:if="${!nextDays.isEmpty()}">
-            <h2>Next special days</h2>
+        <div class="pc-card" data-card="next" th:attr="data-title=${ui.say('Next special days', 'రాబోయే ప్రత్యేక రోజులు')}" th:if="${!nextDays.isEmpty()}">
+            <h2 th:text="${ui.say('Next special days', 'రాబోయే ప్రత్యేక రోజులు')}">Next special days</h2>
             <ul class="pc-list">
                 <li th:each="n : ${nextDays}">
                     <a th:href="@{'/panchang/day/' + ${n.iso}}" th:text="${n.name}"></a>
-                    <span class="pc-muted" th:text="${n.date} + ' · ' + ${n.daysAway} + ' days'"></span>
+                    <span class="pc-muted" th:text="${n.date} + ' · ' + ${n.daysAway} + ' ' + ${ui.s.inDays}"></span>
                 </li>
             </ul>
         </div>

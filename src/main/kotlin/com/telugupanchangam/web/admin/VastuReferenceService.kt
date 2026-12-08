@@ -3,10 +3,35 @@ package com.telugupanchangam.web.admin
 import org.springframework.stereotype.Service
 
 /** The 8 Vastu directions (Ashtadikpalaka). Mirrors the app's `feature.services.vastu.Direction`. */
-enum class VDirection(val label: String) {
-    N("North"), NE("North-east"), E("East"), SE("South-east"),
-    S("South"), SW("South-west"), W("West"), NW("North-west")
+enum class VDirection(val label: String, val labelTe: String) {
+    N("North", "ఉత్తరం"), NE("North-east", "ఈశాన్యం"), E("East", "తూర్పు"), SE("South-east", "ఆగ్నేయం"),
+    S("South", "దక్షిణం"), SW("South-west", "నైరుతి"), W("West", "పడమర"), NW("North-west", "వాయువ్యం")
 }
+
+/** Room name to (Telugu name, Telugu advice), worded as in the app's rules. */
+private val ROOMS_TE: Map<String, Pair<String, String>> = mapOf(
+    "Main entrance" to ("ముఖద్వారం" to "నైరుతిలో ఉంటే, ప్రత్యామ్నాయ ద్వారం లేదా సరిదిద్దే గుమ్మం డిజైన్ పరిశీలించండి."),
+    "Kitchen" to ("వంటగది" to "ఈశాన్యంలో ఉంటే, కనీసం స్టవ్‌ను ఆ మూల నుండి దూరంగా ఉంచండి."),
+    "Pooja room" to ("పూజా గది" to "దక్షిణం లేదా నైరుతిలో ఉంటే, పెద్ద గది కాకుండా సాదా, చిందరవందర లేని పీటంగా ఉంచండి."),
+    "Master bedroom" to ("ప్రధాన పడకగది" to "వీలైతే ప్రధాన పడకగదిని ఈశాన్యంలో ఉంచకండి; అది పూజా గదికి మేలైనదిగా భావిస్తారు."),
+    "Bathroom / toilet" to ("స్నానాల గది / మరుగుదొడ్డి" to "ఈశాన్యంలో ఉంటే, తలుపు మూసి, ఎగ్జాస్ట్ పనిచేసేలా ఉంచండి; మార్పులు చేస్తుంటే మార్చడం పరిశీలించండి."),
+    "Borewell / underground water" to ("బోరుబావి / భూగర్భ జలం" to "నైరుతిలో బోరుబావి సాధారణంగా అత్యంత వర్జించవలసిన స్థానం."),
+    "Septic tank" to ("సెప్టిక్ టాంక్" to "ఏ మూలలో ఉన్నా, ప్లాట్ మధ్య రేఖ నుండి దూరంగా ఉంచండి."),
+    "Staircase" to ("మెట్లు" to "ఈశాన్య మెట్లు స్వల్ప సమస్యగా భావిస్తారు; లైటింగ్, ఖాళీగా ఉంచడం వంటి చిన్న మార్పులు సహాయపడతాయి."),
+    "Overhead water tank" to ("ఓవర్‌హెడ్ ట్యాంక్" to "ఈశాన్య మూల పైన నేరుగా ఉంచకండి."),
+    "Garden / open space" to ("తోట / ఖాళీ స్థలం" to "మిగతా దిక్కులకు నిర్దిష్ట సూచన లేదు — ఇది సలహా మాత్రమే."),
+    "Living / drawing room" to ("హాలు / విశాలమైన గది" to "నైరుతిని ప్రధాన పడకగదికి ఉంచడం మేలు; హాలు అక్కడే ఉంటే, ఫర్నిచర్‌ను బరువుగా, ఆ మూల వైపు ఉంచండి."),
+    "Dining room" to ("భోజనాల గది" to "ఈశాన్యం వర్జించాలి; తప్పనిసరి అయితే, భోజనాల బల్లను ఆ మూల నుండి దూరంగా ఉంచండి."),
+    "Children's bedroom" to ("పిల్లల గది" to "నైరుతిని సాంప్రదాయంగా ఇంటి పెద్ద పడకగదికి ఉంచుతారు, పిల్లలకు కాదు."),
+    "Study room" to ("చదువు గది" to "ప్రత్యేక చదువు గదికి నైరుతి వర్జించాలి; హాలులో భాగస్వామ్య డెస్క్ మంచి పరిష్కారం."),
+    "Vehicle parking / garage" to ("వాహనాల పార్కింగ్ / గ్యారేజ్" to "బరువైన వాహనాలను ఈశాన్య మూల నుండి దూరంగా ఉంచండి; అది లోహపు బరువుకు మరీ సున్నితమైనదిగా భావిస్తారు."),
+    "Brahmasthan (the plot's centre)" to ("బ్రహ్మస్థానం (ప్లాట్ మధ్య భాగం)" to "ఈ స్థానంలో ఇప్పటికే బరువైన స్తంభం, మరుగుదొడ్డి లేదా వంటగది ఉంటే, దాన్ని తేలికపరచడం లేదా మార్చడం ఏ ఒక్క దిక్కు సరిదిద్దడం కంటే ఎక్కువ ప్రాధాన్యంగా పరిగణించండి."),
+    "Safe / locker" to ("లాకర్ / బీరువా" to "తలుపు ఉత్తరం వైపు తెరుచుకునేలా పెట్టండి."),
+    "Store room" to ("స్టోర్ రూమ్" to "బరువైన పెట్టెలను ఈశాన్య మూల నుండి తీసేయండి."),
+    "Guest room" to ("గెస్ట్ రూమ్" to "ఈశాన్యంలో ఉంటే ఎక్కువ రోజులు ఉండే గదిగా చేయకండి."),
+    "Cash counter / owner's seat" to ("క్యాష్ కౌంటర్ / యజమాని సీటు" to "కౌంటర్‌ను తిప్పి ఉత్తరం లేదా తూర్పు చూసేలా చేయండి."),
+    "Machinery / equipment" to ("మెషినరీ / ఎక్విప్‌మెంట్" to "బరువైన పరికరాలను ఈశాన్యం నుండి దూరంగా మార్చండి.")
+)
 
 data class VastuZone(val direction: VDirection, val title: String, val text: String, val favorable: Boolean)
 
@@ -18,6 +43,10 @@ data class VastuRoomRule(
     // Joined once here, in Kotlin, rather than in the template — Thymeleaf has no built-in Set joiner.
     val favorableLabel: String get() = favorable.joinToString(", ") { it.label }
     val unfavorableLabel: String get() = if (unfavorable.isEmpty()) "—" else unfavorable.joinToString(", ") { it.label }
+    val roomLabelTe: String get() = ROOMS_TE[roomLabel]?.first ?: roomLabel
+    val recommendationTe: String get() = ROOMS_TE[roomLabel]?.second ?: recommendation
+    val favorableLabelTe: String get() = favorable.joinToString(", ") { it.labelTe }
+    val unfavorableLabelTe: String get() = if (unfavorable.isEmpty()) "—" else unfavorable.joinToString(", ") { it.labelTe }
 }
 
 /**
