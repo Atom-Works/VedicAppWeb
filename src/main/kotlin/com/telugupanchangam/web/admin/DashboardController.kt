@@ -16,7 +16,8 @@ class DashboardController(
     private val accounts: AccountService,
     private val messages: MessageService,
     private val downloadLogs: DownloadLogService,
-    private val cleanup: ServerCleanupService
+    private val cleanup: ServerCleanupService,
+    private val releases: com.telugupanchangam.web.release.ReleaseService
 ) {
     @PostMapping("/admin/dashboard/clean")
     fun clean(): String {
@@ -27,7 +28,13 @@ class DashboardController(
     @GetMapping("/admin/dashboard")
     fun page(model: Model): String {
         model.addAttribute("tab", "dashboard")
-        model.addAttribute("dailyViews", pageViews.dailyTotals(14))
+        val daily = pageViews.dailyTotals(14)
+        model.addAttribute("dailyViews", daily)
+        // The tallest bar fills the chart; never zero, so the template can divide by it.
+        model.addAttribute("maxViews", maxOf(1, daily.maxOfOrNull { it.views }?.toInt() ?: 1))
+        model.addAttribute("release", releases.current())
+        model.addAttribute("today", java.time.LocalDate.now(java.time.ZoneId.of("Asia/Kolkata"))
+            .format(java.time.format.DateTimeFormatter.ofPattern("EEEE d MMMM", java.util.Locale.ENGLISH)))
         model.addAttribute("topPages", pageViews.topPages(14))
         model.addAttribute("viewsToday", pageViews.totalViews(1))
         model.addAttribute("views7d", pageViews.totalViews(7))

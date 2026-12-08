@@ -1,3 +1,10 @@
+// Menu drop-downs: only one open at a time, and a click elsewhere closes it.
+document.addEventListener('click', function (e) {
+    document.querySelectorAll('details.nav-menu[open]').forEach(function (menu) {
+        if (!menu.contains(e.target)) menu.open = false;
+    });
+});
+
 document.getElementById('siteNavToggle').addEventListener('click', function () {
     var nav = document.getElementById('siteNav');
     var open = nav.classList.toggle('open');

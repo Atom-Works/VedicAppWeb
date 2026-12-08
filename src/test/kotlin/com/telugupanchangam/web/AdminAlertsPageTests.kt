@@ -37,25 +37,25 @@ class AdminAlertsPageTests {
     private fun admin() = user("admin-uid").roles("ADMIN", "USER")
 
     @Test
-    fun `the Alerts page shows the InApp Notification tab`() {
+    fun `the Alerts page has one send form with an email choice`() {
         mvc().perform(get("/admin/messages").with(admin()))
             .andExpect(status().isOk)
-            .andExpect(content().string(containsString("InApp Notification")))
+            .andExpect(content().string(containsString("Also send by email")))
     }
 
     @Test
-    fun `One user on either tab reaches only that person's bell`() {
+    fun `One user, with or without email, reaches only that person's bell`() {
         accounts.touch("chosen-uid", "chosen@example.com")
         accounts.touch("other-uid", "other@example.com")
 
-        listOf("/admin/messages" to "Email tab one", "/admin/messages/inapp" to "InApp tab one").forEach { (url, subject) ->
+        listOf("true" to "With email", "false" to "Without email").forEach { (email, text) ->
             mvc().perform(
-                post(url).with(admin()).with(csrf())
-                    .param("subject", subject).param("body", subject).param("target", "ONE").param("targetUid", "chosen-uid")
+                post("/admin/messages").with(admin()).with(csrf())
+                    .param("body", text).param("email", email).param("target", "ONE").param("targetUid", "chosen-uid")
             ).andExpect(status().isOk)
 
-            assertTrue(bell.forUser("chosen-uid").any { it.body == subject })
-            assertFalse(bell.forUser("other-uid").any { it.body == subject })
+            assertTrue(bell.forUser("chosen-uid").any { it.body == text })
+            assertFalse(bell.forUser("other-uid").any { it.body == text })
         }
         // The log names the person, so the admin can see who a message went to.
         mvc().perform(get("/admin/messages").with(admin()))
@@ -63,14 +63,16 @@ class AdminAlertsPageTests {
     }
 
     @Test
-    fun `sending from the InApp tab confirms and lists the message in the log`() {
+    fun `sending confirms, lists the message in the log and shows it in the sender's own bell`() {
+        accounts.touch("admin-uid", "admin@example.com")
         mvc().perform(
-            post("/admin/messages/inapp").with(admin()).with(csrf())
+            post("/admin/messages").with(admin()).with(csrf())
                 .param("body", "Page test notice").param("target", "ALL")
         )
             .andExpect(status().isOk)
             .andExpect(content().string(containsString("in the bell")))
             .andExpect(content().string(containsString("VedicApp : Page test notice")))
+        assertTrue(bell.forUser("admin-uid").any { it.body == "Page test notice" })
     }
 
     /** The calls the Android bell makes, with a phone user's token. */

@@ -20,7 +20,6 @@ import org.springframework.http.HttpHeaders
 import org.springframework.http.HttpStatus
 import org.springframework.http.MediaType
 import org.springframework.http.ResponseEntity
-import org.springframework.security.core.annotation.AuthenticationPrincipal
 import org.springframework.stereotype.Controller
 import org.springframework.ui.Model
 import org.springframework.web.bind.annotation.GetMapping
@@ -107,18 +106,29 @@ class AdminController(
         return "admin/messages"
     }
 
+    /**
+     * One send for everything: the message always goes to the bells (website and app, including the sender's own)
+     * and pops up on phones; ticking "email" also mails it.
+     */
     @PostMapping("/admin/messages")
     fun send(
-        @RequestParam subject: String, @RequestParam body: String,
-        @RequestParam target: MessageTarget, @RequestParam(required = false) targetUid: String?,
-        model: Model
+        @RequestParam body: String, @RequestParam target: MessageTarget,
+        @RequestParam(required = false) targetUid: String?, @RequestParam(required = false) subject: String?,
+        @RequestParam(defaultValue = "false") email: Boolean, model: Model
     ): String {
-        val result = runCatching { messages.send(subject, body, target, targetUid) }
+        val title = subject?.trim().orEmpty().ifEmpty { APP_NAME }
+        if (email) {
+            runCatching { messages.send(title, body.trim(), target, targetUid) }
+                .onSuccess { model.addAttribute("result", it) }
+                .onFailure { model.addAttribute("error", it.message) }
+        } else {
+            runCatching { messages.sendInApp(title, body.trim(), target, targetUid, null) }
+                .onSuccess { model.addAttribute("pushed", it) }
+                .onFailure { model.addAttribute("error", it.message) }
+        }
         model.addAttribute("tab", "messages")
         model.addAttribute("history", messages.history(200))
         addRecipients(model)
-        result.onSuccess { model.addAttribute("result", it) }
-        result.onFailure { model.addAttribute("error", it.message) }
         return "admin/messages"
     }
 
@@ -127,23 +137,6 @@ class AdminController(
         val users = accounts.list(null)
         model.addAttribute("users", users)
         model.addAttribute("emails", users.associate { it.uid to (it.email ?: it.uid) })
-    }
-
-    /** The "InApp Notification" tab: bell and phone push only, no email. */
-    @PostMapping("/admin/messages/inapp")
-    fun sendInApp(
-        @RequestParam body: String,
-        @RequestParam target: MessageTarget, @RequestParam(required = false) targetUid: String?,
-        @AuthenticationPrincipal principal: Any?, model: Model
-    ): String {
-        val result = runCatching { messages.sendInApp(APP_NAME, body.trim(), target, targetUid, principal as? String) }
-        model.addAttribute("tab", "messages")
-        model.addAttribute("activeTab", "inapp")
-        model.addAttribute("history", messages.history(200))
-        addRecipients(model)
-        result.onSuccess { model.addAttribute("inAppPushed", it) }
-        result.onFailure { model.addAttribute("error", it.message) }
-        return "admin/messages"
     }
 
     // Notification Logs used to be its own page; it's now the log section of Messages.

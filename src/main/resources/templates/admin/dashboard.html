@@ -2,46 +2,94 @@
 <html xmlns:th="http://www.thymeleaf.org" th:replace="~{admin/fragments/shell :: page(title=~{::title}, content=~{::section})}">
 <head><title>Dashboard · Vedic Admin</title></head>
 <body>
-<section>
-    <header class="admin-header">
-        <h1>Dashboard</h1>
-        <p class="admin-sub">Traffic on the public site, and announcements pushed to every signed-in user's bell icon.</p>
-    </header>
+<section class="dash">
+    <div class="dash-title">
+        <h2>Quick actions</h2>
+        <span class="live" th:text="'Live · ' + ${today}"></span>
+    </div>
+    <div class="quick">
+        <a th:href="@{/admin/messages}"><span class="round">&#9993;&#65039;</span>Send message</a>
+        <a th:href="@{/admin/releases}"><span class="round">&#128230;</span>Upload app</a>
+        <a th:href="@{/admin/users}"><span class="round">&#128101;</span>Users</a>
+        <a th:href="@{/admin/today}"><span class="round">&#128197;</span>Today's panchang</a>
+        <a th:href="@{/admin/life-report}"><span class="round">&#128302;</span>Birth chart</a>
+    </div>
 
-    <div class="stat-grid">
-        <div class="stat-card">
-            <div class="stat-icon">&#128065;</div>
-            <p class="stat-label">Page views today</p>
-            <p class="stat-value" th:text="${viewsToday}"></p>
-        </div>
-        <div class="stat-card">
-            <div class="stat-icon">&#128200;</div>
-            <p class="stat-label">Page views (7 days)</p>
-            <p class="stat-value" th:text="${views7d}"></p>
-        </div>
-        <div class="stat-card">
-            <div class="stat-icon">&#128202;</div>
-            <p class="stat-label">Page views (30 days)</p>
-            <p class="stat-value" th:text="${views30d}"></p>
-        </div>
-        <div class="stat-card">
-            <div class="stat-icon">&#128101;</div>
-            <p class="stat-label">Total users</p>
-            <p class="stat-value" th:text="${totalUsers}"></p>
-        </div>
-        <div class="stat-card">
-            <div class="stat-icon">&#11015;&#65039;</div>
-            <p class="stat-label">APK downloads (7 days)</p>
-            <p class="stat-value" th:text="${downloads7d}"></p>
-        </div>
-        <div class="stat-card stat-bad">
-            <div class="stat-icon">&#128683;</div>
-            <p class="stat-label">Blocked</p>
-            <p class="stat-value" th:text="${blockedUsers}"></p>
+    <div class="panel">
+        <div class="panel-head"><h2>Needs a look</h2></div>
+        <div class="alert-grid">
+            <article class="alert-card">
+                <header><span class="round">&#128190;</span>Server space</header>
+                <strong th:text="'Disk is ' + ${server.usedPercent} + '% full'"></strong>
+                <p th:text="${server.freeGb} + ' GB free of ' + ${server.totalGb} + ' GB.'"></p>
+                <footer><a class="pill" th:classappend="${server.usedPercent >= 80} ? ' red'" href="#server">See server</a></footer>
+            </article>
+            <article class="alert-card">
+                <header><span class="round">&#128241;</span>App release</header>
+                <strong th:text="${release != null} ? 'Version ' + ${release.versionName} + ' is live' : 'No app uploaded'"></strong>
+                <p th:if="${release != null}" th:text="'Build ' + ${release.versionCode} + ' · ' + ${release.sizeLabel}"></p>
+                <footer><a class="pill" th:href="@{/admin/releases}">Manage</a></footer>
+            </article>
+            <article class="alert-card">
+                <header><span class="round">&#128276;</span>Last message</header>
+                <strong th:text="${recentMessages.isEmpty()} ? 'Nothing sent yet' : ${@adminFmt.dateTime(recentMessages[0].sentAt)}"></strong>
+                <p th:if="${!recentMessages.isEmpty()}" th:text="${#strings.abbreviate(recentMessages[0].body, 90)}"></p>
+                <footer><a class="pill" th:href="@{/admin/messages}">Send new</a></footer>
+            </article>
+            <article class="alert-card">
+                <header><span class="round">&#128683;</span>Blocked users</header>
+                <strong th:text="${blockedUsers} + ' blocked'"></strong>
+                <p th:text="'Out of ' + ${totalUsers} + ' users.'"></p>
+                <footer><a class="pill dark" th:href="@{/admin/users}">Review</a></footer>
+            </article>
         </div>
     </div>
 
-    <div class="panel" id="server" style="margin-bottom: 20px;">
+    <div class="dash-main">
+        <div class="panel">
+            <div class="panel-head"><h2>Page views, last 14 days</h2></div>
+            <div class="flow">
+                <div class="flow-col" th:each="d : ${dailyViews}" th:title="${d.views} + ' views'">
+                    <span class="flow-value" th:text="${d.views}"></span>
+                    <div class="flow-bar" th:style="'height:' + ${d.views * 140 / maxViews} + 'px'"></div>
+                    <span class="flow-label" th:text="${#temporals.format(d.day, 'd MMM')}"></span>
+                </div>
+                <p class="empty" th:if="${dailyViews.isEmpty()}">No page views recorded yet.</p>
+            </div>
+        </div>
+        <div class="panel">
+            <div class="panel-head"><h2>Downloads by version</h2></div>
+            <div class="progress-rows">
+                <div th:each="v : ${downloadsByVersion}">
+                    <div class="progress-row-label">
+                        <span th:text="${v.versionName}"></span>
+                        <span class="count" th:text="${v.downloads}"></span>
+                    </div>
+                    <div class="progress-track">
+                        <div class="progress-fill" th:style="'width:' + ${v.downloads * 100 / maxVersionDownloads} + '%'"></div>
+                    </div>
+                </div>
+                <p class="empty" th:if="${downloadsByVersion.isEmpty()}">No downloads recorded yet.</p>
+            </div>
+        </div>
+        <div class="panel tiles">
+            <div class="tile">
+                <span>Page views today</span>
+                <b th:text="${viewsToday}"></b>
+                <span><i th:text="${views7d} + ' in 7 days'"></i><i th:text="${views30d} + ' in 30 days'"></i></span>
+            </div>
+            <div class="tile">
+                <span>Total users</span>
+                <b th:text="${totalUsers}"></b>
+            </div>
+            <div class="tile">
+                <span>App downloads (7 days)</span>
+                <b th:text="${downloads7d}"></b>
+            </div>
+        </div>
+    </div>
+
+    <div class="panel" id="server">
         <div class="panel-head"><h2>Server space</h2></div>
         <div class="pc-small-grid">
             <div class="pc-tile">
@@ -74,15 +122,6 @@
 
     <div class="panel-row">
         <div class="panel">
-            <div class="panel-head"><h2>Page views, last 14 days</h2></div>
-            <div class="view-chart">
-                <div class="view-bar-col" th:each="d : ${dailyViews}">
-                    <div class="view-bar" th:style="'height:' + ${d.views == 0 ? 2 : (10 + d.views)} + 'px'" th:title="${d.views} + ' views'"></div>
-                    <span class="view-bar-label" th:text="${#temporals.format(d.day, 'd MMM')}"></span>
-                </div>
-            </div>
-        </div>
-        <div class="panel">
             <div class="panel-head"><h2>Top pages (14 days)</h2></div>
             <table class="admin-table">
                 <thead><tr><th>Path</th><th>Views</th></tr></thead>
@@ -94,24 +133,6 @@
                 <tr th:if="${topPages.isEmpty()}"><td colspan="2" class="empty">No page views recorded yet.</td></tr>
                 </tbody>
             </table>
-        </div>
-    </div>
-
-    <div class="panel-row">
-        <div class="panel">
-            <div class="panel-head"><h2>Downloads by version</h2></div>
-            <div class="progress-rows">
-                <div th:each="v : ${downloadsByVersion}">
-                    <div class="progress-row-label">
-                        <span th:text="${v.versionName}"></span>
-                        <span class="count" th:text="${v.downloads}"></span>
-                    </div>
-                    <div class="progress-track">
-                        <div class="progress-fill" th:style="'width:' + ${v.downloads * 100 / maxVersionDownloads} + '%'"></div>
-                    </div>
-                </div>
-                <p class="empty" th:if="${downloadsByVersion.isEmpty()}">No downloads recorded yet.</p>
-            </div>
         </div>
         <div class="panel">
             <div class="panel-head"><h2>Recent downloads</h2></div>
@@ -142,7 +163,6 @@
         </div>
     </div>
 
-    <div class="admin-section-divider"><h2>Account overview</h2></div>
     <div class="panel-row">
         <section class="panel">
             <div class="panel-head">

@@ -5,44 +5,23 @@
 <section>
     <header class="admin-header">
         <h1>Alerts</h1>
-        <p class="admin-sub">Send a reminder or announcement — by email, or only to the bell icon — to everyone or one person.</p>
+        <p class="admin-sub">Send a message to everyone or one person. It shows in the bell and the app's notification screen, and by email if you like.</p>
     </header>
 
-    <p class="banner banner-good" th:if="${inAppPushed != null and inAppPushed}">Sent. It is now in the bell on the website and the Android app.</p>
-    <p class="banner banner-bad" th:if="${inAppPushed != null and !inAppPushed}">Saved and shown in the bells, but the Android pop-up did not go out. Check the push notification setup on the server.</p>
+    <p class="banner banner-good" th:if="${pushed != null and pushed}">Sent. It is now in the bell on the website and the Android app. No email was sent.</p>
+    <p class="banner banner-bad" th:if="${pushed != null and !pushed}">Saved and shown in the bells, but the Android pop-up did not go out. Check the push notification setup on the server.</p>
 
-    <p class="banner banner-good" th:if="${result != null}" th:text="'Sent to ' + ${result.sentCount} + ' recipient(s)' + (${result.failedCount > 0} ? ', ' + ${result.failedCount} + ' failed' : '') + '.'"></p>
+    <p class="banner banner-good" th:if="${result != null}" th:text="'Sent. It is in the bell, and was emailed to ' + ${result.sentCount} + ' person(s)' + (${result.failedCount > 0} ? ', ' + ${result.failedCount} + ' email(s) failed' : '') + '.'"></p>
     <p class="banner banner-bad" th:if="${error != null}" th:text="${error}"></p>
 
     <section class="panel panel-narrow">
         <div class="admin-tabs">
-            <button type="button" class="admin-tab" th:classappend="${activeTab != 'inapp'} ? 'active'" data-tab="compose">Email notification</button>
-            <button type="button" class="admin-tab" th:classappend="${activeTab == 'inapp'} ? 'active'" data-tab="inapp">InApp Notification</button>
+            <button type="button" class="admin-tab active" data-tab="compose">Send message</button>
             <button type="button" class="admin-tab" data-tab="log">Notification log</button>
         </div>
 
-        <div class="admin-tab-panel" th:classappend="${activeTab == 'inapp'} ? 'active'" data-panel="inapp">
-            <p class="admin-sub">Shows as "VedicApp : your message" in the bell icon for website and Android users, and pops up on their phones. No email is sent. Users see it after they sign in. A group message does not show in your own bell.</p>
-            <form method="post" th:action="@{/admin/messages/inapp}" class="message-form">
-                <label>Send to
-                    <select name="target" id="inAppTarget" required="required">
-                        <option value="" selected="selected" disabled="disabled">Choose who gets it…</option>
-                        <option value="ALL">Everyone</option>
-                        <option value="ONE">One user…</option>
-                    </select>
-                </label>
-                <label id="inAppUserRow" style="display:none">One user
-                    <select name="targetUid">
-                        <option value="">Choose a person…</option>
-                        <option th:each="u : ${users}" th:value="${u.uid}" th:text="${u.email ?: u.uid}"></option>
-                    </select>
-                </label>
-                <label>Message<textarea name="body" rows="4" maxlength="500" required="required"></textarea></label>
-                <button type="submit" class="btn-accent">Send to bell</button>
-            </form>
-        </div>
-
-        <div class="admin-tab-panel" th:classappend="${activeTab != 'inapp'} ? 'active'" data-panel="compose">
+        <div class="admin-tab-panel active" data-panel="compose">
+            <p class="admin-sub">Shows as "VedicApp : your message" in the bell (yours too) and on the app's notification screen, and pops up on phones. Users see it after they sign in.</p>
             <form method="post" th:action="@{/admin/messages}" class="message-form">
                 <label>Send to
                     <select name="target" id="target" required="required">
@@ -57,8 +36,9 @@
                         <option th:each="u : ${users}" th:value="${u.uid}" th:text="${u.email ?: u.uid}"></option>
                     </select>
                 </label>
-                <label>Subject<input type="text" name="subject" maxlength="200" required="required"/></label>
-                <label>Message<textarea name="body" rows="6" maxlength="10000" required="required"></textarea></label>
+                <label>Message<textarea name="body" rows="5" maxlength="1000" required="required"></textarea></label>
+                <label class="logs-select-all"><input type="checkbox" name="email" value="true" checked="checked"/> Also send by email</label>
+                <label>Email subject (optional)<input type="text" name="subject" maxlength="200" placeholder="VedicApp"/></label>
                 <button type="submit" class="btn-accent">Send</button>
             </form>
         </div>
@@ -91,7 +71,7 @@
                 document.querySelectorAll('.admin-tab-panel').forEach(function (p) { p.classList.toggle('active', p.dataset.panel === name); });
             });
         });
-        // Both send forms: show the person picker only for "One user", and name who will get it before sending.
+        // The send form: show the person picker only for "One user", and name who will get it before sending.
         document.querySelectorAll('form.message-form').forEach(function (form) {
             var target = form.querySelector('select[name="target"]');
             var person = form.querySelector('select[name="targetUid"]');

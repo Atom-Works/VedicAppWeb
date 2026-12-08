@@ -11,7 +11,48 @@
                 <span class="nav-mandala" aria-hidden="true"><span class="ring"></span><span class="figure"></span></span>
                 <span>Vedic<span class="dot">.</span></span>
             </a>
-            <nav class="site-nav" id="siteNav">
+            <nav class="site-nav" id="siteNav" th:if="${activeNav == 'admin'}">
+                <a th:href="@{/admin/dashboard}" th:classappend="${tab == 'dashboard'} ? ' active'">Overview</a>
+                <a th:href="@{/admin/users}" th:classappend="${tab == 'users'} ? ' active'">Users</a>
+                <a th:href="@{/admin/messages}" th:classappend="${tab == 'messages'} ? ' active'">Alerts</a>
+                <a th:href="@{/admin/releases}" th:classappend="${tab == 'releases'} ? ' active'">App Release</a>
+                <details class="nav-menu" th:classappend="${ {'today','calendar','festivals','timings','purohits','bookings','pooja','numerology','kundli','life','muhurtham','temples','vastu'}.contains(tab)} ? ' active'">
+                    <summary>Panchang</summary>
+                    <div class="nav-menu-list">
+                        <a th:href="@{/admin/today}" th:classappend="${tab == 'today'} ? ' active'">Today</a>
+                        <a th:href="@{/admin/calendar}" th:classappend="${tab == 'calendar'} ? ' active'">Calendar</a>
+                        <a th:href="@{/admin/festivals}" th:classappend="${tab == 'festivals'} ? ' active'">Festivals</a>
+                        <a th:href="@{/admin/timings}" th:classappend="${tab == 'timings'} ? ' active'">Good Times</a>
+                        <a th:href="@{/admin/purohits}" th:classappend="${tab == 'purohits'} ? ' active'">Purohits</a>
+                        <a th:href="@{/admin/bookings}" th:classappend="${tab == 'bookings'} ? ' active'">Bookings</a>
+                        <a th:href="@{/admin/pooja}" th:classappend="${tab == 'pooja'} ? ' active'">Pooja guides</a>
+                        <a th:href="@{/admin/numerology}" th:classappend="${tab == 'numerology'} ? ' active'">Numerology</a>
+                        <a th:href="@{/admin/kundli}" th:classappend="${tab == 'kundli'} ? ' active'">Kundli matching</a>
+                        <a th:href="@{/admin/life-report}" th:classappend="${tab == 'life'} ? ' active'">Birth chart &amp; life</a>
+                        <a th:href="@{/admin/muhurtham}" th:classappend="${tab == 'muhurtham'} ? ' active'">Muhurtham finder</a>
+                        <a th:href="@{/admin/temples}" th:classappend="${tab == 'temples'} ? ' active'">Temples nearby</a>
+                        <a th:href="@{/admin/vastu}" th:classappend="${tab == 'vastu'} ? ' active'">Vastu</a>
+                    </div>
+                </details>
+                <details class="nav-menu">
+                    <summary>Website</summary>
+                    <div class="nav-menu-list">
+                        <a th:href="@{/}">Home</a>
+                        <a th:href="@{/download}">Apk Downloads</a>
+                        <a th:href="@{/features}">Daily Files</a>
+                        <a th:href="@{/about}">About</a>
+                        <a th:href="@{/contact}">Contact</a>
+                    </div>
+                </details>
+                <details class="nav-menu" th:classappend="${tab == 'privacy' or tab == 'terms'} ? ' active'">
+                    <summary>Legal</summary>
+                    <div class="nav-menu-list">
+                        <a th:href="@{/admin/privacy}" th:classappend="${tab == 'privacy'} ? ' active'">Privacy Policy</a>
+                        <a th:href="@{/admin/terms}" th:classappend="${tab == 'terms'} ? ' active'">Terms of Use</a>
+                    </div>
+                </details>
+            </nav>
+            <nav class="site-nav" id="siteNav" th:unless="${activeNav == 'admin'}">
                 <a th:href="@{/}" th:classappend="${activeNav == 'home'} ? ' active'">Home</a>
                 <a th:if="${isAdmin}" th:href="@{/admin/dashboard}">Dashboard</a>
                 <a th:href="@{/download}" th:classappend="${activeNav == 'download'} ? ' active'">Apk Downloads</a>
@@ -113,6 +154,7 @@
         <meta name="viewport" content="width=device-width, initial-scale=1"/>
         <title th:replace="${title}">Vedic</title>
         <link rel="stylesheet" th:href="@{/css/site.css}"/>
+        <link rel="stylesheet" th:href="@{/css/theme.css}"/>
     </head>
     <body class="site">
     <th:block th:insert="~{::header(${activeNav}, ${loggedIn}, ${isAdmin})}"></th:block>

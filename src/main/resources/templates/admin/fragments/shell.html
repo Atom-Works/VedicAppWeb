@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- The admin shell: dark sidebar + top bar, wrapping every /admin/** page except the login screen. -->
+<!-- The admin shell: the top bar with the admin menu, wrapping every /admin/** page except the login screen. -->
 <html xmlns:th="http://www.thymeleaf.org">
 <body>
 <th:block th:fragment="page(title, content)">
@@ -12,74 +12,11 @@
         <link rel="stylesheet" th:href="@{/css/site.css}"/>
         <link rel="stylesheet" th:href="@{/css/admin.css}"/>
         <link rel="stylesheet" th:href="@{/css/panchang.css}"/>
+        <link rel="stylesheet" th:href="@{/css/theme.css}"/>
     </head>
     <body class="admin">
-    <th:block th:insert="~{public/fragments/site :: header('', true, true)}"></th:block>
+    <th:block th:insert="~{public/fragments/site :: header('admin', true, true)}"></th:block>
     <div class="admin-shell">
-        <aside class="admin-sidebar">
-            <div class="admin-logo">Vedic<span>Admin</span></div>
-            <nav>
-                <a th:href="@{/admin/dashboard}" th:class="${tab == 'dashboard'} ? 'active'">
-                    <span class="nav-dot"></span>Dashboard
-                </a>
-                <a th:href="@{/admin/users}" th:class="${tab == 'users'} ? 'active'">
-                    <span class="nav-dot"></span>Users
-                </a>
-                <a th:href="@{/admin/messages}" th:class="${tab == 'messages'} ? 'active'">
-                    <span class="nav-dot"></span>Alerts
-                </a>
-                <a th:href="@{/admin/releases}" th:class="${tab == 'releases'} ? 'active'">
-                    <span class="nav-dot"></span>App Release
-                </a>
-                <p class="nav-section">Panchang</p>
-                <a th:href="@{/admin/today}" th:class="${tab == 'today'} ? 'active'">
-                    <span class="nav-dot"></span>Today
-                </a>
-                <a th:href="@{/admin/purohits}" th:class="${tab == 'purohits'} ? 'active'">
-                    <span class="nav-dot"></span>Purohits
-                </a>
-                <a th:href="@{/admin/bookings}" th:class="${tab == 'bookings'} ? 'active'">
-                    <span class="nav-dot"></span>Bookings
-                </a>
-                <a th:href="@{/admin/calendar}" th:class="${tab == 'calendar'} ? 'active'">
-                    <span class="nav-dot"></span>Calendar
-                </a>
-                <a th:href="@{/admin/festivals}" th:class="${tab == 'festivals'} ? 'active'">
-                    <span class="nav-dot"></span>Festivals
-                </a>
-                <a th:href="@{/admin/timings}" th:class="${tab == 'timings'} ? 'active'">
-                    <span class="nav-dot"></span>Good Times
-                </a>
-                <a th:href="@{/admin/pooja}" th:class="${tab == 'pooja'} ? 'active'">
-                    <span class="nav-dot"></span>Pooja guides
-                </a>
-                <a th:href="@{/admin/numerology}" th:class="${tab == 'numerology'} ? 'active'">
-                    <span class="nav-dot"></span>Numerology
-                </a>
-                <a th:href="@{/admin/kundli}" th:class="${tab == 'kundli'} ? 'active'">
-                    <span class="nav-dot"></span>Kundli matching
-                </a>
-                <a th:href="@{/admin/life-report}" th:class="${tab == 'life'} ? 'active'">
-                    <span class="nav-dot"></span>Birth chart &amp; life
-                </a>
-                <a th:href="@{/admin/muhurtham}" th:class="${tab == 'muhurtham'} ? 'active'">
-                    <span class="nav-dot"></span>Muhurtham finder
-                </a>
-                <a th:href="@{/admin/temples}" th:class="${tab == 'temples'} ? 'active'">
-                    <span class="nav-dot"></span>Temples nearby
-                </a>
-                <a th:href="@{/admin/vastu}" th:class="${tab == 'vastu'} ? 'active'">
-                    <span class="nav-dot"></span>Vastu
-                </a>
-                <p class="nav-section">Legal</p>
-                <a th:href="@{/admin/privacy}" th:class="${tab == 'privacy'} ? 'active'">
-                    <span class="nav-dot"></span>Privacy Policy
-                </a>
-                <a th:href="@{/admin/terms}" th:class="${tab == 'terms'} ? 'active'">
-                    <span class="nav-dot"></span>Terms of Use
-                </a>
-            </nav>
-        </aside>
         <main class="admin-main" th:insert="${content}"></main>
     </div>
     <th:block th:insert="~{public/fragments/site :: footer()}"></th:block>
