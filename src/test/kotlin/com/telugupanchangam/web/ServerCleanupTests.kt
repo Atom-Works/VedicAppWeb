@@ -33,6 +33,7 @@ class ServerCleanupTests {
     fun `the admin sees the button and pressing it leaves a request`() {
         val admin = user("admin-uid").roles("ADMIN", "USER")
         mvc().perform(get("/admin/dashboard").with(admin)).andExpect(content().string(containsString("Clean server junk")))
+            .andExpect(content().string(containsString("Disk free"))).andExpect(content().string(containsString("AWS credits left")))
         assertFalse(cleanup.status().pending)
 
         mvc().perform(post("/admin/dashboard/clean").with(admin).with(csrf()))

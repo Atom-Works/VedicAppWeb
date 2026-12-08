@@ -4,7 +4,12 @@ import org.springframework.jdbc.core.simple.JdbcClient
 import org.springframework.stereotype.Service
 import java.io.File
 
-data class ServerStatus(val usedPercent: Int, val freeGb: String, val pending: Boolean, val lastCleanedAt: Long?, val lastResult: String?)
+data class ServerStatus(
+    val usedPercent: Int, val freeGb: String, val usedGb: String, val totalGb: String,
+    /** Null where the machine has no /proc/meminfo (a Windows development PC). */
+    val memoryFreeMb: Long?, val memoryTotalMb: Long?,
+    val pending: Boolean, val lastCleanedAt: Long?, val lastResult: String?
+)
 
 /**
  * "Clean server junk". The website runs inside a container and is deliberately given no control over the server:
@@ -19,11 +24,16 @@ class ServerCleanupService(private val db: JdbcClient) {
         val total = root.totalSpace.coerceAtLeast(1)
         val free = root.usableSpace
         val usedPercent = ((total - free) * 100 / total).toInt()
-        val freeGb = String.format(java.util.Locale.ENGLISH, "%.1f", free / 1_073_741_824.0)
+        fun gb(bytes: Long) = String.format(java.util.Locale.ENGLISH, "%.1f", bytes / 1_073_741_824.0)
+        // Inside the container this file still reports the whole server's memory.
+        val memory = File("/proc/meminfo").takeIf { it.canRead() }?.readLines().orEmpty()
+        fun megabytes(key: String) = memory.firstOrNull { it.startsWith("$key:") }?.filter { it.isDigit() }?.toLongOrNull()?.div(1024)
         return db.sql("SELECT requested_at, finished_at, result FROM server_cleanup WHERE id = 1").query { rs, _ ->
             val requested = rs.getLong("requested_at")
             val finished = rs.getLong("finished_at")
-            ServerStatus(usedPercent, freeGb, requested > finished, finished.takeIf { it > 0 }, rs.getString("result"))
+            ServerStatus(
+                usedPercent, gb(free), gb(total - free), gb(total), megabytes("MemAvailable"), megabytes("MemTotal"), requested > finished, finished.takeIf { it > 0 }, rs.getString("result")
+            )
         }.single()
     }
 

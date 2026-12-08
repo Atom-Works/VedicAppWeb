@@ -46,6 +46,37 @@
         </div>
     </div>
 
+    <div class="panel" id="server" style="margin-bottom: 20px;">
+        <div class="panel-head"><h2>Server space</h2></div>
+        <div class="pc-small-grid">
+            <div class="pc-tile">
+                <span class="pc-label">Disk free</span>
+                <span class="pc-value" th:text="${server.freeGb} + ' GB'"></span>
+                <span class="pc-label" th:text="${server.usedGb} + ' GB used of ' + ${server.totalGb} + ' GB'"></span>
+            </div>
+            <div class="pc-tile">
+                <span class="pc-label">Memory free</span>
+                <span class="pc-value" th:text="${server.memoryFreeMb != null} ? ${server.memoryFreeMb} + ' MB' : 'Not available'"></span>
+                <span class="pc-label" th:if="${server.memoryTotalMb != null}" th:text="'of ' + ${server.memoryTotalMb} + ' MB'"></span>
+            </div>
+            <div class="pc-tile">
+                <span class="pc-label">AWS credits left</span>
+                <span class="pc-value">Not connected</span>
+                <a class="pc-label" href="https://console.aws.amazon.com/billing/home#/credits" target="_blank" rel="noopener">See credits in AWS &rarr;</a>
+            </div>
+        </div>
+        <p class="feature-desc"><strong th:text="${server.usedPercent} + '% of the disk is full'"></strong></p>
+        <div class="progress-track"><div class="progress-fill" th:style="'width:' + ${server.usedPercent} + '%'"></div></div>
+        <p class="feature-desc">Cleaning removes leftover build files and old backups (the newest backup is kept).
+            The database, uploaded APK and photos are not touched.</p>
+        <p class="banner banner-good" th:if="${server.pending}">Cleaning will start within a minute. Refresh this page to see the result.</p>
+        <p class="feature-desc" th:if="${!server.pending and server.lastCleanedAt != null}"
+           th:text="'Last cleaned ' + ${@adminFmt.dateTime(server.lastCleanedAt)} + ' · ' + ${server.lastResult}"></p>
+        <form method="post" th:action="@{/admin/dashboard/clean}" onsubmit="return confirm('Clean server junk now?');">
+            <button type="submit" class="btn-accent" th:disabled="${server.pending}">Clean server junk</button>
+        </form>
+    </div>
+
     <div class="panel-row">
         <div class="panel">
             <div class="panel-head"><h2>Page views, last 14 days</h2></div>
@@ -123,21 +154,6 @@
             <form method="post" th:action="@{/admin/dashboard/notify}" class="message-form">
                 <label>Message<textarea name="body" rows="3" maxlength="500" required="required"></textarea></label>
                 <button type="submit" class="btn-accent">Send to all users</button>
-            </form>
-        </div>
-        <div class="panel panel-form" id="server">
-            <div class="panel-head"><h2>Server space</h2></div>
-            <p class="feature-desc"><strong th:text="${server.usedPercent} + '% full'"></strong> —
-                <span th:text="${server.freeGb} + ' GB free'"></span></p>
-            <div class="progress-track"><div class="progress-fill" th:style="'width:' + ${server.usedPercent} + '%'"></div></div>
-            <p class="feature-desc">Removes leftover build files and old backups (the newest backup is kept).
-                The database, uploaded APK and photos are not touched.</p>
-            <p class="banner banner-good" th:if="${server.pending}">Cleaning will start within a minute. Refresh this page to see the result.</p>
-            <p class="feature-desc" th:if="${!server.pending and server.lastCleanedAt != null}"
-               th:text="'Last cleaned ' + ${@adminFmt.dateTime(server.lastCleanedAt)} + ' · ' + ${server.lastResult}"></p>
-            <form method="post" th:action="@{/admin/dashboard/clean}" class="message-form"
-                  onsubmit="return confirm('Clean server junk now?');">
-                <button type="submit" class="btn-accent" th:disabled="${server.pending}">Clean server junk</button>
             </form>
         </div>
     </div>
