@@ -4,7 +4,7 @@
 <body>
 <th:block th:fragment="page(title, content)">
     <!DOCTYPE html>
-    <html lang="en">
+    <html lang="en" th:style="'font-size:' + ${ui.fontPercent} + '%'">
     <head>
         <meta charset="UTF-8"/>
         <meta name="viewport" content="width=device-width, initial-scale=1"/>

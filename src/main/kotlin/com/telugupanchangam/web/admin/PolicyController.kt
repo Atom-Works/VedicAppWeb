@@ -20,7 +20,7 @@ class PolicyController {
         return renderer.render(parser.parse(markdown))
     }
 
-    @GetMapping("/admin/privacy")
+    @GetMapping("/admin/privacy", "/panchang/privacy")
     fun privacy(model: Model): String {
         model.addAttribute("tab", "privacy")
         model.addAttribute("pageTitle", "Privacy Policy")
@@ -28,7 +28,7 @@ class PolicyController {
         return "admin/policy"
     }
 
-    @GetMapping("/admin/terms")
+    @GetMapping("/admin/terms", "/panchang/terms")
     fun terms(model: Model): String {
         model.addAttribute("tab", "terms")
         model.addAttribute("pageTitle", "Terms of Use")

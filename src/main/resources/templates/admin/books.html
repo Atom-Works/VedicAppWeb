@@ -4,7 +4,7 @@
 <body>
 <section class="pc">
     <div class="pc-head">
-        <div><h1 th:text="${ui.say('Devotional books', 'భక్తి పుస్తకాలు')}">Devotional books</h1></div>
+        <div><h1 th:text="${ui.heading('Devotional books', 'భక్తి పుస్తకాలు')}">Devotional books</h1></div>
         <div class="pc-actions"><a class="pc-btn" th:href="@{/panchang/pooja}" th:text="'← ' + ${ui.say('Pooja guides', 'పూజా విధానాలు')}">&larr; Pooja guides</a></div>
     </div>
     <div class="pc-grid">

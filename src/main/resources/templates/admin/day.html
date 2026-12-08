@@ -5,8 +5,8 @@
 <section class="pc">
     <div class="pc-head">
         <div>
-            <h1 th:text="${isToday} ? ${ui.s.today} : ${ui.s.panchangam}">Today</h1>
-            <p class="pc-muted" th:text="${ui.city} + ', ' + ${ui.say('Surya Siddhanta', 'సూర్య సిద్ధాంతం')}"></p>
+            <h1 th:text="${isToday} ? ${ui.heading('Today', 'ఈరోజు')} : ${ui.heading('Panchangam', 'పంచాంగం')}">Today</h1>
+            <p class="pc-muted" th:text="${ui.city} + ', ' + ${ui.method}"></p>
         </div>
         <div class="pc-actions">
             <a class="pc-btn" th:if="${prevIso}" th:href="@{'/panchang/day/' + ${prevIso}}" th:attr="aria-label=${ui.say('Previous day', 'ముందు రోజు')}">&larr;</a>
@@ -121,6 +121,27 @@
                 <p><b th:text="${ui.say('Avoid starting new work during', 'ఈ సమయాల్లో కొత్త పనులు మొదలుపెట్టవద్దు')}">Avoid starting new work during</b></p>
                 <p class="pc-muted" th:text="${#strings.listJoin(special.avoid, '; ')}"></p>
             </div>
+        </div>
+
+        <div class="pc-card" data-card="personal" th:attr="data-title=${ui.say('For your birth star', 'మీ జన్మ నక్షత్రానికి')}">
+            <h2 th:text="${ui.say('For your birth star', 'మీ జన్మ నక్షత్రానికి')}">For your birth star</h2>
+            <p th:if="${taraRows == null}"><a th:href="@{/panchang/settings}" th:text="${ui.say('Set your birth star and rashi in Settings', 'సెట్టింగ్‌లలో మీ జన్మ నక్షత్రం, రాశి ఇవ్వండి')}">Set your birth star and rashi in Settings</a></p>
+            <th:block th:if="${taraRows != null}">
+                <h3 th:text="${ui.say('Tarabalam', 'తారాబలం')}">Tarabalam</h3>
+                <ul class="pc-list">
+                    <li th:each="r : ${taraRows}">
+                        <div><b th:text="${r.title}"></b><p class="pc-muted" th:text="${r.time}"></p></div>
+                        <span class="pc-tag" th:classappend="${r.good} ? 'pc-tag-good' : 'pc-tag-bad'" th:text="${r.label}"></span>
+                    </li>
+                </ul>
+                <h3 th:text="${ui.say('Chandrabalam (rashi · house)', 'చంద్రబలం (రాశి · స్థానం)')}">Chandrabalam</h3>
+                <ul class="pc-list">
+                    <li th:each="r : ${chandraRows}">
+                        <div><b th:text="${r.title}"></b><p class="pc-muted" th:text="${r.time}"></p></div>
+                        <span class="pc-tag" th:classappend="${r.good} ? 'pc-tag-good' : 'pc-tag-bad'" th:text="${r.label}"></span>
+                    </li>
+                </ul>
+            </th:block>
         </div>
 
         <div class="pc-card" data-card="details" th:attr="data-title=${ui.say('Day details', 'రోజు వివరాలు')}">

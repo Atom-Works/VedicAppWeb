@@ -19,7 +19,8 @@ class ViewerAdvice(private val cities: CityBook) {
     @ModelAttribute("ui")
     fun ui(request: HttpServletRequest): Ui = Ui.of(request, cities)
 
-    /** The city and language bar belongs to the panchang pages only. */
+    /** The quick city and language bar belongs to the panchang pages, not to Settings or the policy text. */
     @ModelAttribute("prefsBar")
-    fun prefsBar(request: HttpServletRequest): Boolean = request.requestURI.startsWith("/panchang/")
+    fun prefsBar(request: HttpServletRequest): Boolean = request.requestURI.startsWith("/panchang/") &&
+        request.requestURI !in setOf("/panchang/settings", "/panchang/privacy", "/panchang/terms")
 }

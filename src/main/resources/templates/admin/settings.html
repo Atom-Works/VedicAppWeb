@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{admin/fragments/shell :: page(title=~{::title}, content=~{::section})}">
+<head><title th:text="${ui.heading('Settings', 'సెట్టింగ్‌లు')}">Settings</title></head>
+<body>
+<section class="pc pc-settings">
+    <div class="pc-head">
+        <div>
+            <h1 th:text="${ui.heading('Settings', 'సెట్టింగ్‌లు')}">Settings</h1>
+            <p class="pc-muted" th:text="${ui.say('The same settings as the phone app. They are remembered in this browser.', 'ఫోన్ యాప్‌లోని సెట్టింగ్‌లే. ఇవి ఈ బ్రౌజర్‌లో గుర్తుంటాయి.')}"></p>
+        </div>
+    </div>
+    <p class="banner banner-good" th:if="${saved}" th:text="${ui.s.saved}">Saved</p>
+    <p class="banner banner-bad" th:if="${cityError}" th:text="${ui.say('City not found. Pick one from the list.', 'నగరం దొరకలేదు. జాబితా నుండి ఎంచుకోండి.')}"></p>
+
+    <div class="pc-card">
+        <h2 th:text="${ui.say('Account', 'ఖాతా')}">Account</h2>
+        <p th:if="${email}" th:text="${email}"></p>
+        <div class="pc-actions">
+            <label class="pc-btn" for="siteProfileFileInput" th:text="${ui.say('Change profile photo', 'ప్రొఫైల్ ఫోటో మార్చండి')}">Change profile photo</label>
+            <button type="button" class="pc-btn" onclick="event.stopPropagation(); document.getElementById('siteSignOut').click();" th:text="${ui.say('Sign out', 'సైన్ అవుట్')}">Sign out</button>
+        </div>
+    </div>
+
+    <form method="post" th:action="@{/panchang/settings}" class="pc-settings-form">
+        <div class="pc-grid">
+            <div class="pc-card">
+                <h2 th:text="${ui.say('Preferences', 'ఎంపికలు')}">Preferences</h2>
+                <label class="pc-field"><span th:text="${ui.s.location}">Location</span>
+                    <input type="text" name="city" th:value="${ui.cityKey}" list="pc-city-list" data-cities="" autocomplete="off"/>
+                </label>
+                <datalist id="pc-city-list"></datalist>
+                <label class="pc-field"><span th:text="${ui.s.language}">Language</span>
+                    <select name="lang">
+                        <option value="en" th:selected="${!ui.te}">English</option>
+                        <option value="te" th:selected="${ui.te}">తెలుగు</option>
+                    </select>
+                </label>
+                <label class="pc-check"><input type="checkbox" name="englishTitles" value="true" th:checked="${ui.englishTitles}"/>
+                    <span th:text="${ui.say('Titles in English (when Telugu is chosen)', 'టైటిల్స్ ఇంగ్లీష్‌లో')}">Titles in English</span></label>
+                <label class="pc-field"><span th:text="${ui.say('Theme', 'థీమ్')}">Theme</span>
+                    <select name="theme">
+                        <option value="light" th:selected="${ui.theme == 'light'}" th:text="${ui.say('Light', 'లైట్')}">Light</option>
+                        <option value="dark" th:selected="${ui.theme == 'dark'}" th:text="${ui.say('Dark', 'డార్క్')}">Dark</option>
+                        <option value="system" th:selected="${ui.theme == 'system'}" th:text="${ui.say('Match this device', 'పరికరం ప్రకారం')}">Match this device</option>
+                    </select>
+                </label>
+                <label class="pc-field"><span><span th:text="${ui.say('Text size', 'అక్షరాల పరిమాణం')}">Text size</span>: <output id="pcFontOut" th:text="${ui.fontPercent} + '%'"></output></span>
+                    <input type="range" name="font" min="85" max="150" step="5" th:value="${ui.fontPercent}" oninput="document.getElementById('pcFontOut').textContent = this.value + '%'"/>
+                </label>
+            </div>
+
+            <div class="pc-card">
+                <h2 th:text="${ui.say('Calculation', 'గణన')}">Calculation</h2>
+                <label class="pc-field"><span th:text="${ui.s.method}">Calculation method</span>
+                    <select name="method">
+                        <option value="SURYA_SIDDHANTA" th:selected="${ui.ayanamsa.name() == 'SURYA_SIDDHANTA'}" th:text="${ui.s.suryaSiddhanta}">Surya Siddhanta</option>
+                        <option value="LAHIRI" th:selected="${ui.ayanamsa.name() == 'LAHIRI'}" th:text="${ui.s.lahiri}">Drik – Lahiri</option>
+                        <option value="RAMAN" th:selected="${ui.ayanamsa.name() == 'RAMAN'}" th:text="${ui.s.raman}">Drik – Raman</option>
+                    </select>
+                </label>
+                <label class="pc-check"><input type="checkbox" name="fixedClock" value="true" th:checked="${ui.fixedClock}"/>
+                    <span th:text="${ui.s.dayPartsFixed}">Fixed 6 AM – 6 PM clock</span></label>
+                <p class="pc-muted" th:text="${ui.say('This is for Rahu Kalam, Yamagandam and Gulika. Turn it off to use the real sunrise.', 'ఇది రాహుకాలం, యమగండం, గుళికలకు. అసలు సూర్యోదయం వాడాలంటే టిక్ తీసేయండి.')}"></p>
+            </div>
+
+            <div class="pc-card">
+                <h2 th:text="${ui.say('Personal', 'వ్యక్తిగతం')}">Personal</h2>
+                <label class="pc-field"><span th:text="${ui.say('Birth star (janma nakshatra)', 'జన్మ నక్షత్రం')}">Birth star</span>
+                    <select name="star">
+                        <option value="-1" th:text="${ui.say('Not set', 'ఇవ్వలేదు')}">Not set</option>
+                        <option th:each="x : ${nakshatras}" th:value="${x.first}" th:text="${x.second}" th:selected="${x.first == ui.janmaNakshatra}"></option>
+                    </select>
+                </label>
+                <label class="pc-field"><span th:text="${ui.say('Rashi', 'రాశి')}">Rashi</span>
+                    <select name="rashi">
+                        <option value="-1" th:text="${ui.say('Not set', 'ఇవ్వలేదు')}">Not set</option>
+                        <option th:each="x : ${rashis}" th:value="${x.first}" th:text="${x.second}" th:selected="${x.first == ui.janmaRashi}"></option>
+                    </select>
+                </label>
+                <p class="pc-muted" th:text="${ui.say('Used for Tarabalam and Chandrabalam on the Today page.', 'ఈరోజు పేజీలో తారాబలం, చంద్రబలం కోసం.')}"></p>
+            </div>
+        </div>
+        <div class="pc-actions">
+            <button type="submit" class="pc-btn pc-primary" th:text="${ui.s.save}">Save</button>
+            <button type="submit" class="pc-btn" th:formaction="@{/panchang/settings/reset}" th:text="${ui.say('Reset all', 'అన్నీ మొదటిలా')}">Reset all</button>
+        </div>
+    </form>
+
+    <div class="pc-card">
+        <h2 th:text="${ui.say('Notifications', 'నోటిఫికేషన్లు')}">Notifications</h2>
+        <p class="pc-muted" th:text="${ui.say('Messages from Vedic show in the bell at the top. Alarms and festival reminders ring only on the phone, so set them in the phone app.', 'Vedic సందేశాలు పైన గంట గుర్తులో కనిపిస్తాయి. అలారాలు, పండుగ రిమైండర్లు ఫోన్‌లోనే మోగుతాయి, కాబట్టి వాటిని ఫోన్ యాప్‌లో పెట్టండి.')}"></p>
+    </div>
+
+    <div class="pc-card">
+        <h2 th:text="${ui.say('About', 'గురించి')}">About</h2>
+        <div class="pc-actions">
+            <a class="pc-btn" th:href="@{/download}" th:text="${ui.say('Get the phone app', 'ఫోన్ యాప్ పొందండి')}">Get the phone app</a>
+            <a class="pc-btn" th:href="@{/panchang/privacy}" th:text="${ui.say('Privacy Policy', 'గోప్యతా విధానం')}">Privacy Policy</a>
+            <a class="pc-btn" th:href="@{/panchang/terms}" th:text="${ui.say('Terms of Use', 'వాడుక నిబంధనలు')}">Terms of Use</a>
+        </div>
+        <p th:if="${release != null}" th:text="'Latest app version ' + ${release.versionName}"></p>
+        <p>Powered By AtomWorks · Khanderayani</p>
+        <p class="pc-muted">Data: © OpenStreetMap contributors (ODbL) · GeoNames (CC BY 4.0) · Noto Sans Telugu (SIL OFL 1.1)</p>
+    </div>
+</section>
+</body>
+</html>

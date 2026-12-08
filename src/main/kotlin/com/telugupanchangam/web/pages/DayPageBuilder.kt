@@ -9,6 +9,7 @@ import com.telugupanchangam.engine.core.SlotQuality
 import com.telugupanchangam.engine.core.Span
 import com.telugupanchangam.engine.core.TimeRange
 import com.telugupanchangam.engine.core.TimeSlot
+import com.telugupanchangam.engine.core.abhijitUsable
 import com.telugupanchangam.engine.core.Timings
 import java.time.ZonedDateTime
 
@@ -109,7 +110,8 @@ class DayPageBuilder(private val p: Panchangam, private val lang: Language, priv
             rows(s.rahuKalam, listOf(p.rahuKalam), "bad") + rows(s.yamagandam, listOf(p.yamagandam), "bad") +
                 rows(s.gulikaKalam, listOf(p.gulikaKalam), "bad") + rows(s.durmuhurtham, p.durmuhurtham, "bad") +
                 rows(s.varjyam, p.varjyam, "bad") + rows(s.amrutaKalam, p.amrutaKalam, "good") +
-                rows(s.abhijit, listOf(p.abhijitMuhurtham), "good")
+                if (p.abhijitUsable) rows(s.abhijit, listOf(p.abhijitMuhurtham), "good")
+                else listOf(Row(listOf(s.abhijit, if (lang == Language.TELUGU) "లేదు (బుధవారం)" else "None (Wednesday)", "–"), marker = "good"))
         )
     }
 

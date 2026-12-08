@@ -5,7 +5,7 @@
 <section class="pc">
     <div class="pc-head">
         <div>
-            <h1 th:text="${ui.s.festivals} + ' ' + ${year}"></h1>
+            <h1 th:text="${ui.heading('Festivals', 'పండుగలు')} + ' ' + ${year}"></h1>
             <p class="pc-muted" th:text="${ui.say('Click a date to see its panchangam. Past dates are faded.', 'పంచాంగం కోసం తేదీని నొక్కండి. గడిచిన తేదీలు లేతగా ఉంటాయి.')}">Click a date to see its panchangam. Past dates are faded.</p>
         </div>
         <div class="pc-actions">

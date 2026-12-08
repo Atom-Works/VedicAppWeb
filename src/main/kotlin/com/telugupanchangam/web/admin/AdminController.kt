@@ -10,7 +10,6 @@ import com.telugupanchangam.web.pages.DayPageBuilder
 import com.telugupanchangam.web.pages.FestivalMonth
 import com.telugupanchangam.web.pages.FestivalRow
 import com.telugupanchangam.web.pages.NamedNote
-import com.telugupanchangam.web.panchang.ClockFlags
 import com.telugupanchangam.web.panchang.PanchangService
 import com.telugupanchangam.web.panchang.Place
 import com.telugupanchangam.web.release.DownloadLogService
@@ -23,6 +22,8 @@ import org.springframework.ui.Model
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.ModelAttribute
 import com.telugupanchangam.web.pages.Ui
+import com.telugupanchangam.engine.core.DayInsights
+import com.telugupanchangam.engine.core.TimeRange
 import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.RequestParam
@@ -50,8 +51,6 @@ class AdminController(
     private val profileImages: ProfileImageService,
     private val downloadLogs: DownloadLogService
 ) {
-    private val flags = ClockFlags()
-
     private fun today(place: Place): LocalDate = LocalDate.now(place.zone)
 
     // Overview used to be its own thin page; it's now a section of Dashboard, which is where everything
@@ -161,12 +160,24 @@ class AdminController(
 
     private fun dayPage(date: LocalDate, ui: Ui, model: Model): String {
         val place = ui.place
+        val flags = ui.flags
         val lang = ui.lang
         val p = panchang.day(place, date, flags)
         val festivals = panchang.festivals(place, YearMonth.from(date), flags)[date].orEmpty()
         val builder = DayPageBuilder(p, lang, ui.s)
         val isToday = date == today(place)
         model.addAttribute("tab", "today")
+        // Only for someone who has told us their birth star and rashi.
+        if (ui.janmaNakshatra >= 0 && ui.janmaRashi >= 0) {
+            fun row(title: String, range: TimeRange, good: Boolean) =
+                BalamRow(title, Fmt.range(range.start, range.end, date, lang), good, if (good) ui.s.good else ui.s.bad)
+            model.addAttribute("taraRows", DayInsights.taraSlots(p, ui.janmaNakshatra).map {
+                row("${Names.nakshatra(it.nakshatra, lang)} · ${it.tara.label(lang)}", it.range, it.tara.good)
+            })
+            model.addAttribute("chandraRows", DayInsights.chandraSlots(p, ui.janmaRashi).map {
+                row("${Names.rashi(it.moonRashi, lang).substringBefore(" (")} · ${it.house}", it.range, it.good)
+            })
+        }
         model.addAttribute("isToday", isToday)
         model.addAttribute("hero", builder.hero(festivals))
         model.addAttribute("polar", p.polarFallback)
@@ -190,6 +201,7 @@ class AdminController(
     /** The next Amavasya, Pournami, Ekadashi, Sankashti and Pradosham. Three months always hold one of each. */
     private fun nextSpecialDays(from: LocalDate, ui: Ui): List<com.telugupanchangam.web.pages.NextDay> {
         val place = ui.place
+        val flags = ui.flags
         val lang = ui.lang
         val ahead = (0L..2L).flatMap { panchang.observances(place, YearMonth.from(from).plusMonths(it), flags).entries }
             .filter { !it.key.isBefore(from) }
@@ -204,6 +216,7 @@ class AdminController(
     @GetMapping("/panchang/calendar")
     fun calendar(@RequestParam(required = false) month: String?, @ModelAttribute(name = "ui", binding = false) ui: Ui, model: Model): String {
         val place = ui.place
+        val flags = ui.flags
         val lang = ui.lang
         val now = today(place)
         val ym = month?.let(::parseMonth) ?: YearMonth.from(now)
@@ -235,6 +248,7 @@ class AdminController(
     @GetMapping("/panchang/festivals")
     fun festivals(@RequestParam(required = false) year: Int?, @ModelAttribute(name = "ui", binding = false) ui: Ui, model: Model): String {
         val place = ui.place
+        val flags = ui.flags
         val lang = ui.lang
         val now = today(place)
         val y = year ?: now.year
@@ -263,6 +277,7 @@ class AdminController(
     @GetMapping("/panchang/timings")
     fun timings(@RequestParam(required = false) date: String?, @ModelAttribute(name = "ui", binding = false) ui: Ui, model: Model): String {
         val place = ui.place
+        val flags = ui.flags
         val lang = ui.lang
         val now = ZonedDateTime.now(place.zone)
         val d = date?.takeIf { it.isNotBlank() }?.let(::parseDate) ?: now.toLocalDate()
@@ -292,6 +307,8 @@ class AdminController(
         val SUPPORTED_YEARS = PanchangService.SUPPORTED_DATES.start.year..PanchangService.SUPPORTED_DATES.endInclusive.year
     }
 }
+
+data class BalamRow(val title: String, val time: String, val good: Boolean, val label: String)
 
 /** Formats an epoch-millis field for the dashboard templates; a small helper bean, since Thymeleaf calls
  *  static Kotlin functions awkwardly. */

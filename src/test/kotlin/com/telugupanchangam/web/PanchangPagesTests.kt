@@ -117,4 +117,35 @@ class PanchangPagesTests {
             post("/panchang/prefs").with(person).with(csrf()).param("city", "Nowhere").header("Referer", "https://evil.example/x")
         ).andExpect(redirectedUrl("/panchang/today")).andExpect(flash().attribute("cityError", true))
     }
+
+    @Test
+    fun `the settings page saves every choice and the pages follow it`() {
+        val mvc = MockMvcBuilders.webAppContextSetup(context).apply<DefaultMockMvcBuilder>(springSecurity()).build()
+        val person = user("some-uid").roles("USER")
+        mvc.perform(get("/panchang/settings").with(person)).andExpect(status().isOk)
+            .andExpect(content().string(containsString("Birth star (janma nakshatra)")))
+        mvc.perform(get("/").with(person)).andExpect(content().string(containsString("href=\"/panchang/settings\"")))
+
+        val saved = mvc.perform(
+            post("/panchang/settings").with(person).with(csrf()).param("city", "Hyderabad, IN").param("lang", "te")
+                .param("englishTitles", "true").param("theme", "dark").param("font", "999").param("method", "LAHIRI")
+                .param("star", "3").param("rashi", "1")
+        ).andExpect(redirectedUrl("/panchang/settings")).andReturn().response
+        val chosen = saved.getHeaders("Set-Cookie")
+            .map { Cookie(it.substringBefore('='), it.substringAfter('=').substringBefore(';')) }.toTypedArray()
+
+        mvc.perform(get("/panchang/today").with(person).cookie(*chosen))
+            .andExpect(content().string(containsString("theme-dark")))
+            .andExpect(content().string(containsString("font-size:150%")))
+            .andExpect(content().string(containsString("దృక్ – లాహిరి")))
+            .andExpect(content().string(containsString(">Today</h1>")))
+            .andExpect(content().string(containsString("తారాబలం")))
+        mvc.perform(get("/panchang/settings").with(person).cookie(*chosen)).andExpect(status().isOk)
+        listOf("/panchang/privacy", "/panchang/terms").forEach { mvc.perform(get(it).with(person)).andExpect(status().isOk) }
+        // Wednesday: Abhijit is Durmuhurtham, so it is not offered as a good time.
+        mvc.perform(get("/panchang/day/2026-12-09").with(person)).andExpect(content().string(containsString("None (Wednesday)")))
+
+        mvc.perform(post("/panchang/settings/reset").with(person).with(csrf()).cookie(*chosen))
+            .andExpect(redirectedUrl("/panchang/settings"))
+    }
 }

@@ -10,7 +10,6 @@ import com.telugupanchangam.engine.core.Names
 import com.telugupanchangam.engine.core.Numerology
 import com.telugupanchangam.engine.core.NumerologyReport
 import com.telugupanchangam.engine.core.tier
-import com.telugupanchangam.web.panchang.ClockFlags
 import com.telugupanchangam.web.panchang.PanchangService
 import org.springframework.stereotype.Controller
 import org.springframework.ui.Model
@@ -80,7 +79,7 @@ class CalculatorController(private val panchang: PanchangService) {
         @ModelAttribute(name = "ui", binding = false) ui: Ui, model: Model
     ): String {
         val place = ui.place
-        val flags = ClockFlags()
+        val flags = ui.flags
         model.addAttribute("tab", "muhurtham")
         model.addAttribute("purposes", muhurthamRules.purposes)
         model.addAttribute("purpose", purpose.orEmpty())
