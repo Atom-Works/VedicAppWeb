@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{admin/fragments/shell :: page(title=~{::title}, content=~{::section})}">
+<head><title>Birth chart &amp; life report</title></head>
+<body>
+<section class="pc">
+    <div class="pc-head">
+        <div>
+            <h1>Birth chart &amp; life report</h1>
+            <p class="pc-muted">3D birth chakram and every life period from birth to 100 years. Nothing you type is saved.</p>
+        </div>
+        <div class="pc-actions" th:if="${result != null}">
+            <button type="button" class="pc-btn" data-print="">Print / save PDF</button>
+        </div>
+    </div>
+
+    <div class="pc-card pc-noprint">
+        <form method="post" th:action="@{/admin/life-report}" class="pc-form">
+            <label>Name<input type="text" name="name" th:value="${name}" maxlength="60"/></label>
+            <label>Date of birth<input type="date" name="date" th:value="${date}" min="1900-01-01" th:max="${today}" required="required"/></label>
+            <label>Birth time (leave empty if not known)<input type="time" name="time" th:value="${time}"/></label>
+            <label>Birth city<input type="text" name="city" th:value="${city}" list="life-cities" required="required" autocomplete="off"/></label>
+            <label>Language
+                <select name="lang">
+                    <option value="en" th:selected="${lang == 'en'}">English</option>
+                    <option value="te" th:selected="${lang == 'te'}">తెలుగు</option>
+                </select>
+            </label>
+            <button type="submit" class="pc-btn pc-primary">Show report</button>
+        </form>
+        <datalist id="life-cities"><option th:each="c : ${cities}" th:value="${c}"></option></datalist>
+    </div>
+    <p class="banner banner-bad" th:if="${error != null}" th:text="${error}"></p>
+
+    <th:block th:if="${result != null}">
+        <div class="pc-card">
+            <h2 th:text="${result.heading}"></h2>
+            <p class="pc-muted" th:text="${result.note}"></p>
+            <p class="banner banner-bad" th:if="${result.needTime != null}" th:text="${result.needTime}"></p>
+        </div>
+
+        <div class="pc-grid">
+            <div class="pc-card">
+                <h2>Birth chakram</h2>
+                <div class="pc-chakra" th:attr="data-chakra=${result.wheels}">
+                    <div class="pc-actions pc-noprint" data-chakra-tabs=""></div>
+                    <div data-chakra-view=""></div>
+                    <label class="pc-chakra-tilt pc-noprint">Tilt <input type="range" min="0" max="70" value="52" data-chakra-tilt=""/></label>
+                    <p class="pc-muted pc-noprint">Drag the wheel left or right to turn it. * means retrograde.</p>
+                </div>
+            </div>
+            <div class="pc-card pc-scroll">
+                <h2>Planets</h2>
+                <p th:text="'Lagna: ' + ${result.lagna} + ' · Rashi: ' + ${result.rashi} + ' · Nakshatra: ' + ${result.star}"></p>
+                <table class="pc-table">
+                    <thead><tr><th>Planet</th><th>Sign</th><th>Star – pada</th></tr></thead>
+                    <tbody>
+                    <tr th:each="p : ${result.planets}"><td th:text="${p.name}"></td><td th:text="${p.sign}"></td><td th:text="${p.star}"></td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <details class="pc-card pc-period" th:each="p : ${result.periods}" th:open="${p.now}">
+            <summary>
+                <b th:text="${p.name}"></b>
+                <span th:text="${p.ages}"></span>
+                <span class="pc-muted" th:text="${p.dates}"></span>
+                <span class="pc-tag pc-tag-now" th:if="${p.now}">Now</span>
+            </summary>
+            <div class="pc-grid" th:if="${!p.topics.isEmpty()}">
+                <div th:each="t : ${p.topics}">
+                    <h3><span th:text="${t.name}"></span> <span class="pc-tag" th:classappend="'pc-tag-' + ${t.tag}" th:text="${t.outlook}"></span></h3>
+                    <p th:text="${t.line}"></p>
+                </div>
+            </div>
+            <div th:if="${!p.classical.isEmpty()}">
+                <h3>What the old book says</h3>
+                <p th:each="line : ${p.classical}" th:text="${line}"></p>
+            </div>
+            <div class="pc-scroll">
+                <h3>Smaller periods</h3>
+                <table class="pc-table">
+                    <tbody>
+                    <tr th:each="s : ${p.subs}" th:classappend="${s.now} ? 'pc-now'">
+                        <td th:text="${s.name}"></td>
+                        <td th:text="${s.dates}"></td>
+                        <td th:text="${s.ages}"></td>
+                        <td th:text="${s.summary}"></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </details>
+        <script th:src="@{/js/chakra.js}"></script>
+    </th:block>
+</section>
+</body>
+</html>

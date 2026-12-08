@@ -35,6 +35,7 @@ tasks.processResources {
     from(appMain.resolve("res/font")) { into("static/fonts") }
     from(appMain.resolve("assets/pujas.json")) { into("shared") }
     from(appMain.resolve("assets/books.json")) { into("shared") }
+    from(appMain.resolve("assets/astro_rules.txt")) { into("shared") }
     from(appMain.resolve("assets/privacy_policy.md")) { into("shared") }
     from(appMain.resolve("assets/terms_of_use.md")) { into("shared") }
 }

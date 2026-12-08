@@ -170,3 +170,33 @@ a.pc-tile:hover { border-color: var(--violet); }
     .pc-day-weekday { display: inline; font-size: 0.8rem; color: var(--mist); min-width: 32px; }
     .pc-day-num { min-width: 24px; }
 }
+
+/* ---- Birth chart & life report ---- */
+.pc button.pc-btn[aria-pressed="true"] { background: var(--gold); border-color: var(--gold); color: var(--gold-ink); }
+.pc-chakra { display: flex; flex-direction: column; gap: var(--s3); }
+.pc-chakra svg { display: block; width: 100%; max-width: 520px; margin: 0 auto; touch-action: pan-y; cursor: grab; user-select: none; }
+.pc-chakra-tilt { display: flex; align-items: center; gap: var(--s3); color: var(--mist); font-size: 0.85rem; }
+.pc-chakra-tilt input { flex: 1; }
+.ck-shadow { fill: rgba(0,0,0,0.14); }
+.ck-wall { fill: #7a5a1c; }
+.ck-wall-odd { fill: #8f6d2a; }
+.ck-wall-in { fill: #5e4514; }
+.ck-face { fill: #fdf3dc; stroke: var(--gold); stroke-width: 1; }
+.ck-face-odd { fill: #f6e6c0; }
+.ck-asc { fill: #edc56b; }
+.ck-sign, .ck-mark, .ck-centre { text-anchor: middle; }
+.ck-sign { font-size: 11px; fill: #5c5240; }
+.ck-mark { font-size: 15px; font-weight: 700; fill: #2a1d05; paint-order: stroke; stroke: #fff; stroke-width: 3px; }
+.ck-centre { font-size: 15px; font-weight: 700; fill: var(--gold); }
+.ck-pin { stroke: #7a5a1c; stroke-width: 1.5; }
+.ck-dot { fill: #7a5a1c; }
+.pc-period { display: block; }
+.pc-period summary { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s3); cursor: pointer; }
+.pc-period[open] summary { margin-bottom: var(--s4); }
+.pc-period > div { margin-top: var(--s4); }
+@media print {
+    .admin-sidebar, body.admin > header, body.admin > footer, .pc-noprint, .pc-head .pc-actions { display: none !important; }
+    .admin-shell { display: block; }
+    .pc-card { box-shadow: none; }
+    .pc-period > summary { break-after: avoid; }
+}
